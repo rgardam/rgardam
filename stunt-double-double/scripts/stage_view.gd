@@ -19,6 +19,9 @@ var clock := 0.0
 var rise := {}                    # 0..1 per set piece, for the eye only
 var group := {}                   # colour per connected platform
 var flash := 0.0
+var dot: Dot
+var ghost_at := 0.0
+var on_touch := false
 
 func show_stage(s: StageSim) -> void:
 	sim = s; rise.clear(); group.clear()
@@ -37,6 +40,7 @@ func show_stage(s: StageSim) -> void:
 
 func _process(dt: float) -> void:
 	clock += dt; flash = maxf(0.0, flash - dt * 1.6)
+	ghost_at += dt * 60.0
 	if sim:
 		for p in sim.data.pieces: rise[p] = move_toward(rise.get(p, 0.0), 1.0 if sim.pieces_up.get(p, false) else 0.0, dt * 6.0)
 	queue_redraw()
@@ -68,7 +72,9 @@ func _draw() -> void:
 	for a in cast:
 		if sim.used[a.idx] and a.idx != sim.live: _chet(a)
 	if sim.foe.on_set: _foe()
+	if dot and dot.level > 0: _guide()
 	_chet(sim.me())
+	if dot and dot.level > 0 and dot.key != "": _key(dot.key)
 	if flash > 0.0: draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, minf(1.0, flash)))
 
 ## Runs of the same platform along a lane: [first column, length, character].
@@ -151,6 +157,43 @@ func _mark(m: Dictionary) -> void:
 	draw_rect(Rect2(q - Vector2(0, 1.0 if held else 3.0) * _cos(), Vector2(16, 3 * _cos())), col)
 	if _cos() > 0.05: draw_rect(Rect2(q - Vector2(0, 26 * _cos()), Vector2(16, 26 * _cos())), Color(col, 0.38 if held else 0.16))
 	if int(m.need) > 1: PixelFont.write(self, at(c.x * 20 + 10, c.y * 20 + 7, z) - Vector2(0, 32 * _cos()), "%d/%d" % [n, m.need], CREAM, 1, true)
+
+func _guide() -> void:
+	var beat := 0.5 + 0.5 * sin(clock * 6.0)
+	if dot.spot.x >= 0:
+		var c := sim.centre(dot.spot)
+		var o := at(c.x, c.y, sim.top(dot.spot))
+		var h := maxf(20.0 * _sin(), 4.0)
+		draw_rect(Rect2(o - Vector2(10, h / 2), Vector2(20, h)).grow(1.0 + beat * 2.0), Color(YEL, 0.35 + 0.3 * beat)); draw_rect(Rect2(o - Vector2(10, h / 2), Vector2(20, h)).grow(1.0 + beat * 2.0), YEL, false, 1.0)
+		var tip := o - Vector2(0, h / 2 + 8 + beat * 4)
+		draw_colored_polygon([tip + Vector2(-5, -7), tip + Vector2(5, -7), tip], YEL)
+	elif dot.spot_head >= 0:
+		var a := sim.actors[dot.spot_head]
+		draw_arc(at(a.pos.x, a.pos.y, a.z + StageSim.HEAD), 7 + beat * 3, 0, TAU, 20, YEL, 2.0)
+	if dot.ghost.is_empty(): return
+	var n := int(ghost_at) % (dot.ghost.size() + 45)
+	var f: Array = dot.ghost[mini(n, dot.ghost.size() - 1)]
+	var feet := at(f[0].x, f[0].y, f[1])
+	var tint := Color(0.6, 1.0, 1.0, 0.65)
+	var step := [0, 1, 0, 2][int(ghost_at / 6.0) % 4] as int
+	if tilt > 0.7:
+		draw_set_transform(feet.round(), f[6]); draw_texture_rect_region(CHET, Rect2(-8, -8, 16, 16), Rect2((step if f[7] else 0) * 16, 0, 16, 16), tint); draw_set_transform(Vector2.ZERO)
+	else:
+		var r := Rect2((feet - Vector2(12, 24)).round(), Vector2(24, 24))
+		if cos(f[6]) < -0.01: r.size.x = -24
+		draw_texture_rect_region(SIDE, r, Rect2((3 if f[5] > StageSim.COYOTE else step if f[7] else 0) * 24, 0, 24, 24), tint)
+		if f[5] > 0 and f[5] < 22: _cap(feet - Vector2(0, 38), "JUMP" if on_touch else "SPACE")
+
+func _cap(mid: Vector2, s: String) -> void:
+	var w := PixelFont.width(s) + 8
+	var r := Rect2((mid - Vector2(w / 2.0, 6)).round(), Vector2(w, 13))
+	draw_rect(r.grow(1), INK); draw_rect(r, CREAM); draw_rect(Rect2(r.position + Vector2(0, 11), Vector2(w, 2)), Color("cbb9dc"))
+	PixelFont.write(self, r.position + Vector2(4, 3), s, INK, 1, false, false)
+
+func _key(s: String) -> void:
+	var a := sim.me()
+	if on_touch: s = {"Q": "CAM", "SPACE": "JUMP", "Z": "BACK"}.get(s, "FILM " + s)
+	_cap(at(a.pos.x, a.pos.y, a.z) - Vector2(0, (30 if tilt > 0.7 else 46) + 2 * sin(clock * 6.0)), s)
 
 func _foe() -> void:
 	var f := sim.foe

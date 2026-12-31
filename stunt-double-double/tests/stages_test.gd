@@ -12,34 +12,7 @@ func pick(who: int) -> void:
 	while not sim.in_control(): sim.step(b())
 	while sim.tick < clock: sim.step(b())
 
-func move(kind: String, target) -> bool:
-	var a := sim.me()
-	if a.side != (kind != "crane"): sim.step(b(Vector2.ZERO, false, true))
-	var n := 0
-	if kind == "crane":
-		var goal := sim.centre(Vector2i(target[0], target[1]))
-		while a.pos.distance_to(goal) > 3.0 and n < 200: n += 1; sim.step(b((goal - a.pos).normalized()))
-		return a.cell == Vector2i(target[0], target[1])
-	var who := int(target) if kind == "head" else -1
-	var there := func() -> bool: return a.air == 0 and (a.on == who if who >= 0 else a.on < 0 and a.cell == Vector2i(target[0], target[1]))
-	while n < 260 and not sim.fell and not sim.caught:
-		n += 1
-		var x: float = sim.actors[who].pos.x if who >= 0 else sim.centre(Vector2i(target[0], target[1])).x
-		var d := x - a.pos.x
-		if there.call() and absf(d) < 5.0: return true
-		var level: float = sim.actors[who].z + StageSim.HEAD if who >= 0 else sim.top(Vector2i(target[0], target[1]))
-		var ahead := Vector2(signf(d), 0) if absf(d) > 1.5 else Vector2.ZERO
-		# jump at the last moment before the edge, or straight up when the target is overhead
-		var probe := StageSim.Actor.new(); probe.idx = a.idx; probe.cell = a.cell; probe.pos = a.pos + ahead * StageSim.WALK; probe.on = a.on
-		var under := sim._support(probe, a.z)
-		var edge: bool = under.is_empty() or under[0] < a.z - 1.0
-		var hop: bool = a.air == 0 and ((edge and level > a.z - 40.0) or (level > a.z + 1.0 and absf(d) < 26.0) or _foe_ahead(a, d))
-		sim.step(b(ahead, hop))
-	return there.call()
-
-func _foe_ahead(a: StageSim.Actor, d: float) -> bool:
-	var gap := (sim.foe.pos.x - a.pos.x) * signf(d)
-	return sim.foe.on_set and sim.foe.stun == 0 and gap > 0.0 and gap < 44.0 and absf(sim.foe.z - a.z) < 4.0
+func move(kind: String, target) -> bool: return StageBot.new(sim).move(kind, target)
 
 ## CARDBOARD by hand: 2 dances in the corner to draw the Adjuster while 1 slips past to the mark.
 func cardboard() -> String:
@@ -77,7 +50,7 @@ func _init() -> void:
 		fails += int(not ok)
 		print("%s  %s (%.0fs of film, %d lost the plot) %s" % ["ok  " if ok else "FAIL", stages[i].name, sim.tick / 60.0, broken, bad])
 	# leaving a mark early must break the footage that relied on it, and only then
-	sim = StageSim.new(stages[1]); clock = 0
+	sim = StageSim.new(stages[2]); clock = 0
 	move("crane", [3, 6]); move("dolly", [1, 6]); clock = sim.tick
 	pick(1); var crossed := move("dolly", [5, 0]) and move("dolly", [8, 2])
 	var until := sim.tick
@@ -87,4 +60,21 @@ func _init() -> void:
 	# picking him up again carries on from the last frame that made sense
 	pick(1); sim.step(b()); var fixed: bool = not sim.me().broken and sim.footage[1].size() == sim.tick
 	print("%s  a broken take can be picked up again" % ("ok  " if fixed else "FAIL")); fails += int(not fixed)
+	# do only what Dot says, from the start of every stage (without the Adjuster, whom she leaves to you)
+	for i in stages.size():
+		var d: Dictionary = stages[i].duplicate(); d.erase("foe")
+		sim = StageSim.new(d); clock = 0
+		var dot := Dot.new(sim, i)
+		var n := 0
+		while n < 60:
+			n += 1
+			var m := dot.next_move(dot.places(), sim.live)
+			if m.is_empty(): break
+			dot.level = 2; dot.update(0.01)
+			if m[0] != sim.live: pick(m[0])
+			var c: int = m[2] - dot.cells.size()
+			if not move(m[1], c if m[1] == "head" else [dot.cells[m[2]].x, dot.cells[m[2]].y]): break
+			sim.step(b()); clock = sim.tick
+		for k in 40: sim.step(b())
+		print("%s  following Dot finishes %s (%d steps)" % ["ok  " if sim.won() else "FAIL", d.name, n - 1]); fails += int(not sim.won())
 	print("PASS" if fails == 0 else "%d FAILED" % fails); quit(fails)

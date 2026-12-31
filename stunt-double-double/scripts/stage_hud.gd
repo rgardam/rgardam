@@ -1,5 +1,6 @@
 class_name StageHud extends Control
 var g                                                  # the Stage node
+const DOT := preload("res://art/dot.png")
 const TITLE := preload("res://art/title.png")
 const INK := Color("1d1433")
 const CREAM := Color("ffeed6")
@@ -34,11 +35,11 @@ func _title() -> void:
 	_say(size.y * 0.05, "STUNT DOUBLE", YEL, 5); _say(size.y * 0.05 + 32, "DOUBLE", PINK, 5)
 	var y := size.y - 58
 	draw_rect(Rect2(0, y - 6, size.x, 64), Color(INK, 0.88))
-	_say(y, "SIX SHOTS. ONE ACTOR. GET EVERY CHET INTO THE FINAL FRAME.", CREAM)
+	_say(y, "SEVEN SHOTS. ONE ACTOR. GET EVERY CHET INTO THE FINAL FRAME.", CREAM)
 	if g.touch: _say(y + 14, "LEFT THUMB MOVES. BUTTONS ON THE RIGHT. TAP THE FILM TO CHANGE CHET", TEAL)
 	else:
 		_say(y + 13, "ARROWS / WASD: MOVE   SPACE: JUMP   Q: SWAP CAMERA   1 2 3: CHANGE CHET", TEAL)
-		_say(y + 24, "HOLD C: LOOK AROUND   HOLD F: SPEED UP   Z: REWIND   R: RESHOOT", TEAL)
+		_say(y + 24, "HOLD C: LOOK AROUND   HOLD F: SPEED UP   Z: REWIND   H: HELP", TEAL)
 	if fmod(g.view.clock, 1.0) < 0.65: _say(y + 41, "TAP TO START" if g.touch else "PRESS ENTER OR CLICK", YEL)
 
 func _slate() -> void:
@@ -54,9 +55,9 @@ func _slate() -> void:
 func _play() -> void:
 	var s: StageSim = g.sim
 	PixelFont.write(self, Vector2(6, 6), "SHOT %d" % (g.number + 1), CREAM, 2)
-	var cam := "LOOKING" if g.peek else ("DOLLY CAM" if s.me().side else "CRANE CAM")
+	var cam := "LOOKING" if g.peek else ("SIDE VIEW" if s.me().side else "TOP VIEW")
 	PixelFont.write(self, Vector2(size.x - 6 - PixelFont.width(cam, 2), 6), cam, YEL if g.peek else TEAL, 2)
-	var sub := "TIME IS PAUSED" if g.peek else ("JOINS WHAT LINES UP" if s.me().side else "JOINS WHAT TOUCHES")
+	var sub := "TIME IS PAUSED" if g.peek else ("WHAT LINES UP CONNECTS" if s.me().side else "WHAT TOUCHES CONNECTS")
 	PixelFont.write(self, Vector2(size.x - 6 - PixelFont.width(sub), 20), sub, CREAM)
 	var home := 0
 	for a in s.actors: home += int(s.used[a.idx] and a.air == 0 and s.is_goal(a.cell))
@@ -69,15 +70,46 @@ func _play() -> void:
 	elif g.message_time > 0.0: _say(alert_y(), g.message, PINK, 2)
 	var y := size.y - film_height() - 14.0
 	var hints: Array = s.data.hint
-	var h: String = hints[int(s.me().side or s.swaps > 0) if g.number == 0 else int(s.used.count(true) > 1)]
+	var h: String = hints[int(s.me().side or s.swaps > 0) if s.count() == 1 else int(s.used.count(true) > 1)]
 	if h == "": h = hints[0]
 	if g.touch: h = h.replace("Q: ", "CAM: ").replace("2: BRING IN THE SECOND CHET.  1: GO BACK AND CARRY ON AS THE FIRST", "TAP THE FILM STRIPS TO CHANGE CHET AND CARRY ON")
-	if size.x > size.y: _say(y, h, CREAM)
-	else: _wrap(34, h, CREAM)
+	if g.dot.level > 0 and not g.rolling(): _dot(g.dot.line)
+	else:
+		if size.x > size.y: _say(y, h, CREAM)
+		else: _wrap(34, h, CREAM)
+	var ask := help_button()
+	draw_rect(ask, Color(INK, 0.85)); draw_rect(ask, YEL, false, 1.0)
+	PixelFont.write(self, ask.position + Vector2(5, 4), help_text(), YEL)
 	_film()
 	if g.touch: _touch()
 
 func alert_y() -> float: return 34.0 if size.x > size.y else 62.0
+
+func help_text() -> String: return ("TAP: " if g.touch else "H: ") + ("ASK DOT" if g.dot.level == 0 else "SHOW ME" if g.dot.level == 1 else "WATCH THE GHOST")
+
+func help_button() -> Rect2:
+	var w := PixelFont.width(help_text()) + 10.0
+	return Rect2(roundf(size.x / 2 - w / 2), 5, w, 13)
+
+## Dot leans in from the corner with the next step.
+func _dot(s: String) -> void:
+	if g.touch:
+		for w in [["PRESS Q FOR", "TAP CAM FOR"], ["PRESS Z", "TAP BACK"], [", OR R TO RESHOOT", ""], ["THEN PRESS SPACE", "THEN TAP JUMP"], [": SPACE", ": TAP JUMP"], ["PRESS ", "TAP FILM "]]: s = s.replace(w[0], w[1])
+	if g.dot.cheer > 0.0: s = "THAT'S IT! " + s
+	var room := minf(size.x - 60.0 - (100.0 if g.touch and size.x > size.y else 0.0), 330.0)
+	var lines: Array = [""]
+	for w in s.split(" "):
+		if lines[-1] != "" and PixelFont.width(lines[-1] + " " + w) > room - 14: lines.append(w)
+		else: lines[-1] = w if lines[-1] == "" else lines[-1] + " " + w
+	var wide := 0
+	for l in lines: wide = maxi(wide, PixelFont.width(l))
+	var h := lines.size() * 9.0 + 9.0
+	var foot := size.y - film_height() if size.x > size.y else 82.0
+	var box := Rect2(48, foot - 8 - h, wide + 14, h)
+	draw_rect(box.grow(1), INK); draw_rect(box, CREAM); draw_colored_polygon([Vector2(49, box.end.y - 9), Vector2(49, box.end.y - 3), Vector2(43, box.end.y - 3)], CREAM)
+	for i in lines.size(): PixelFont.write(self, box.position + Vector2(7, 6 + i * 9), lines[i], INK, 1, false, false)
+	var talk := int(fmod(g.view.clock, 0.36) > 0.18 and g.dot.waiting < 2.5)
+	draw_texture_rect_region(DOT, Rect2(4, foot - 40, 40, 40), Rect2(talk * 40, 0, 40, 40))
 
 func film_height() -> float: return g.sim.count() * 9.0 + 6.0
 

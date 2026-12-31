@@ -8,10 +8,12 @@ in the next one, so your past selves hold the gates, draw the fire and occasiona
 
 Each stage is a shot, and it is finished when **every** Chet is standing in the final frame together.
 
-- **Crane cam** (top-down) cannot see height. Platforms that touch on the map connect, however far apart they are in height.
-- **Dolly cam** (side-on) cannot see depth. Platforms that line up connect, whatever lane they are in. Jumping works here.
+- **Top view** ignores height. Platforms that touch on the map connect, however far apart they are in height.
+- **Side view** ignores depth. Platforms that line up connect, whatever lane they are in. Jumping works here.
 - **Marks** hold a set piece up while someone stands on them. A piece never drops while someone is on it.
-- **Heads are platforms**, on the dolly cam.
+- **Heads are platforms**, in the side view.
+- **Dot**, the script supervisor, turns up when nothing has improved for a while: first with the next step, then with a ghost
+  that shows it. She works from `levels/hints.json`, the solver's answer for every possible position.
 - **The Adjuster** insures one Chet and wants the rest gone. He walks anywhere that touches on the floor plan, cannot
   cross what only lines up, and only notices Chets who move. Land on his hat to stun him.
 
@@ -24,6 +26,7 @@ All footage plays from the same clock. Pick any Chet to carry on from where his 
 | 1 2 3 | Change Chet |
 | C (hold) | Tilt the set and look around, with time paused |
 | F (hold) | Speed up while waiting |
+| H | Ask Dot. Press again to be shown |
 | Z / R | Rewind a little / reshoot this Chet from the start |
 | N / P | Next or previous stage |
 | G on the title | The Getaway, the first prototype |

@@ -5,6 +5,7 @@ enum { TITLE, SLATE, PLAY, PHOTO, THE_END }
 var stages := StageSim.load_all()
 var number := 0
 var sim: StageSim
+var dot: Dot
 var view := StageView.new()
 var hud := StageHud.new()
 var state: int = TITLE
@@ -24,7 +25,7 @@ var sounds := {}
 var music := AudioStreamPlayer.new()
 
 func _ready() -> void:
-	sim = StageSim.new(stages[0])
+	sim = StageSim.new(stages[0]); dot = Dot.new(sim, 0)
 	var back := CanvasLayer.new(); add_child(back); back.add_child(view)
 	var front := CanvasLayer.new(); front.layer = 2; add_child(front); front.add_child(hud)
 	var tape := CanvasLayer.new(); tape.layer = 5; add_child(tape)
@@ -55,7 +56,7 @@ func say(s: String, t := 1.6) -> void: message = s; message_time = t
 func rolling() -> bool: return not sim.in_control() and not sim.fell and not sim.caught
 
 func open_stage(n: int) -> void:
-	number = n; sim = StageSim.new(stages[n]); view.show_stage(sim); view.tilt = 0.45
+	number = n; sim = StageSim.new(stages[n]); dot = Dot.new(sim, n); view.dot = dot; view.show_stage(sim); view.tilt = 0.45
 	state = SLATE; timer = 1.7; play("clap")
 	var save := ConfigFile.new(); save.set_value("film", "shot", n); save.save("user://progress.cfg")
 
@@ -80,6 +81,7 @@ func _input(e: InputEvent) -> void:
 			KEY_1, KEY_2, KEY_3, KEY_4: pressed.who = e.physical_keycode - KEY_1
 			KEY_R: pressed.again = true
 			KEY_Z, KEY_BACKSPACE: pressed.back = true
+			KEY_H: pressed.help = true
 			KEY_N: pressed.skip = 1
 			KEY_P: pressed.skip = -1
 			KEY_G: pressed.getaway = true
@@ -93,6 +95,7 @@ func _input(e: InputEvent) -> void:
 			return
 		pressed.go = true
 		if state != PLAY: return
+		if hud.help_button().grow(8).has_point(e.position): pressed.help = true; return
 		var strip: float = hud.size.y - hud.film_height()
 		if e.position.y > strip: pressed.who = clampi(int((e.position.y - strip - 3) / 9.0), 0, sim.count() - 1); return
 		for b in touch_buttons():
@@ -140,6 +143,8 @@ func _physics_process(dt: float) -> void:
 ## Returns true if a jump pressed now should wait for the camera to settle.
 func _play(dt: float) -> bool:
 	if pressed.has("skip"): open_stage(posmod(number + pressed.skip, stages.size())); return false
+	view.on_touch = touch
+	if pressed.has("help"): dot.ask(); view.ghost_at = 0.0; play("rise")
 	peek = Input.is_physical_key_pressed(KEY_C) or held.values().has("LOOK")
 	var goal := 0.45 if peek else (0.0 if sim.me().side else 1.0)
 	view.tilt = move_toward(view.tilt, goal, dt * 3.4)
@@ -157,6 +162,10 @@ func _play(dt: float) -> bool:
 	if peek: return false
 	if absf(view.tilt - goal) > 0.01: pressed.erase("swap"); return pressed.has("jump")
 	if sim.tick >= StageSim.FILM: say("OUT OF FILM. Z TO REWIND, R TO RESHOOT", 0.2); return false
+	if pressed.has("jump") and not sim.me().side: say("JUMPING ONLY WORKS IN THE SIDE VIEW")
+	var had := dot.level
+	dot.update(dt)
+	if dot.level > had: view.ghost_at = 0.0; play("rise")
 	sim.step(_buttons())
 	if _down(KEY_F, KEY_F) > 0.0 or held.values().has("FAST"):
 		for i in 3:

@@ -84,6 +84,37 @@ class Stage:
             if len(back) > cap: return "too big"
         return None
 
+def knowledge(d):
+    """For every arrangement of Chets: moves left to the goal (-1 if none) and each Chet's best next move."""
+    from itertools import product
+    s = Stage(d); k = d["chets"]; size = s.n+k; total = size**k
+    ix = lambda st: sum(c*size**(k-1-i) for i, c in enumerate(st))
+    def fine(st):
+        for i in range(k):
+            j, n = i, 0
+            while st[j] >= s.n:
+                j = st[j]-s.n; n += 1
+                if j == i or n > k: return False
+        return True
+    back, out, left, q = [[] for _ in range(total)], {}, [-1]*total, deque()
+    for st in product(range(size), repeat=k):
+        if not fine(st): continue
+        a = ix(st); out[a] = []
+        for i in range(k):
+            for kind, c in s.moves(st, i, True, True, True, False):
+                b = ix(st[:i]+(c,)+st[i+1:])
+                if b != a: out[a].append((i, {"crane": 0, "dolly": 1, "head": 2}[kind]*1000+c, b)); back[b].append(a)
+        if all(c in s.goal for c in st): left[a] = 0; q.append(a)
+    while q:
+        b = q.popleft()
+        for a in back[b]:
+            if left[a] < 0: left[a] = left[b]+1; q.append(a)
+    go = [-1]*(total*k)
+    for a, ms in out.items():
+        for i, code, b in ms:
+            if left[a] > 0 and left[b] == left[a]-1 and go[a*k+i] < 0: go[a*k+i] = code
+    return {"left": left, "go": go}
+
 def report(d):
     s = Stage(d); t = time.time(); p = s.solve(); N = d["chets"]; g = dict(generous=True)
     say = lambda r: "impossible" if r is None else r if isinstance(r, str) else f"POSSIBLE in {len(r)}"
@@ -98,4 +129,6 @@ if __name__ == "__main__":
     st = json.load(open(os.path.join(HERE, "../levels/stages.json")))
     with Pool(4) as p: r = p.map(report, st, chunksize=1)
     print("\n".join(x[0] for x in r))
+    if "--write" in sys.argv:
+        with Pool(4) as p: json.dump(p.map(knowledge, st, chunksize=1), open(os.path.join(HERE, "../levels/hints.json"), "w"), separators=(",", ":"))
     if "--write" in sys.argv: json.dump([x[1] for x in r], open(os.path.join(HERE, "../tests/solutions.json"), "w"))
