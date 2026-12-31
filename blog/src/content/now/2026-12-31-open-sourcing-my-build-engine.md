@@ -181,8 +181,8 @@ It’s told what kind of change to prefer, in this order:
 A proposal is only a proposal. It’s filed as a decision, and somebody has to say
 yes. If it would weaken a test, a review or a safety rule, that somebody is you.
 
-Once it’s accepted, the engine builds it like any other change: a plan, a build,
-a gate, a review. Before the new version takes over, its tests run and every run
+Give the engine its own repository to work in, and it builds what you accepted
+like any other change: a plan, a build, a gate, a review. Before the new version takes over, its tests run and every run
 in progress is replayed against it. If anything fails, the old version stays.
 
 ## Try it
