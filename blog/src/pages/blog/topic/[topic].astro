@@ -1,0 +1,24 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Posts from '../../../components/Posts.astro';
+import { getPosts, link } from '../../../lib/site';
+import { TOPICS, type Topic } from '../../../lib/topics';
+
+export async function getStaticPaths() {
+  const all = await getPosts();
+  return (Object.keys(TOPICS) as Topic[])
+    .map(topic => ({ params: { topic }, props: { posts: all.filter(({ data }) => data.topic === topic) } }))
+    .filter(({ props }) => props.posts.length > 0);
+}
+const { posts } = Astro.props;
+const { name, text } = TOPICS[Astro.params.topic];
+---
+
+<Base title={name} description={`${text}.`}>
+  <div class="wrap page">
+    <h1>{name}</h1>
+    <p class="lead">{text}.</p>
+    <p class="links"><a href={link('blog/')}>All posts</a></p>
+    <Posts posts={posts} />
+  </div>
+</Base>

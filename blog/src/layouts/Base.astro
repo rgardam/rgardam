@@ -13,9 +13,10 @@ const { title, description = SITE.description, article = false } = Astro.props;
 const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const nav = [
-  ['Now', 'now/'],
-  ['Tutorials', 'tutorials/'],
+  ['Blog', 'blog/'],
+  ['Projects', 'projects/'],
   ['About', 'about/'],
+  ['Now', 'now/'],
 ];
 const current = (path: string) => Astro.url.pathname.startsWith(link(path));
 ---
@@ -35,6 +36,13 @@ const current = (path: string) => Astro.url.pathname.startsWith(link(path));
     <meta property="og:type" content={article ? 'article' : 'website'} />
     <meta property="og:url" content={canonical} />
     <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      // Before the page is drawn, so a chosen theme doesn't flash
+      try {
+        const theme = localStorage.getItem('theme');
+        if (theme) document.documentElement.style.colorScheme = theme;
+      } catch {}
+    </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -49,16 +57,32 @@ const current = (path: string) => Astro.url.pathname.startsWith(link(path));
           ))
         }
       </nav>
+      <button class="theme" type="button" aria-label="Switch between light and dark" title="Switch between light and dark">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <circle cx="12" cy="12" r="8.5"></circle>
+          <path d="M12 3.5a8.5 8.5 0 0 1 0 17z"></path>
+        </svg>
+      </button>
     </header>
     <main id="main"><slot /></main>
-    <footer>
-      <div class="wrap">
-        <p>Rob Gardam</p>
-        <p>
-          <a href={SITE.github}>GitHub</a>
-          <a href={link('rss.xml')}>RSS feed</a>
-        </p>
-      </div>
+    <footer class="wrap">
+      <p>© {new Date().getFullYear()} Rob Gardam</p>
+      <p>
+        <a href={SITE.github}>GitHub</a>
+        <a href={link('rss.xml')}>RSS</a>
+      </p>
     </footer>
   </body>
 </html>
+
+<script>
+  const root = document.documentElement;
+  document.querySelector('.theme')?.addEventListener('click', () => {
+    const now = root.style.colorScheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = now === 'dark' ? 'light' : 'dark';
+    root.style.colorScheme = next;
+    try {
+      localStorage.setItem('theme', next);
+    } catch {}
+  });
+</script>

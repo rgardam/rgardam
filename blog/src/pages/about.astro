@@ -1,30 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
-
-const projects = [
-  [
-    'Loomia-AI/build-engine',
-    'Takes a piece of work from an idea to a merged change: AI agents plan, build and review it, and tests decide what gets in.',
-  ],
-  [
-    'multi-deployment-backstage',
-    'Backstage as separately built, released and scaled services behind one gateway, with the software catalog split across several instances.',
-  ],
-  [
-    'airpods-linux-audio-fix',
-    'A fix for AirPods and other Bluetooth audio dropping out on Ubuntu with PipeWire and BlueZ.',
-  ],
-  [
-    'mbp2013-ubuntu-broadcom',
-    'Fixes for the Broadcom wireless drivers on a 2013 MacBook Pro running Ubuntu.',
-  ],
-  ['aws-swarmer', 'A Terraform module that deploys a working Docker Swarm cluster on AWS.'],
-];
+import Photo from '../components/Photo.astro';
+import { link, SITE } from '../lib/site';
 ---
 
-<Base title="About" description="Who I am and what I've built.">
-  <div class="wrap band">
+<Base title="About" description="Who I am and what I work on.">
+  <div class="wrap page about">
     <h1>About</h1>
+    <Photo />
     <div class="prose">
       <p>
         I’m Rob Gardam, CTO at Loomia. I’m a product and software engineer, and my focus is agentic
@@ -35,19 +18,10 @@ const projects = [
         builds to Bluetooth audio that keeps dropping out on Linux.
       </p>
       <p>I mostly work with TypeScript and Node.js, Docker, Terraform, AWS, Linux and shell scripting.</p>
-      <h2>Projects</h2>
-      <dl>
-        {
-          projects.map(([repo, text]) => (
-            <>
-              <dt>
-                <a href={`https://github.com/${repo.includes('/') ? repo : `rgardam/${repo}`}`}>{repo.split('/').pop()}</a>
-              </dt>
-              <dd>{text}</dd>
-            </>
-          ))
-        }
-      </dl>
     </div>
+    <p class="buttons">
+      <a class="button main" href={link('projects/')}>See my projects</a>
+      <a class="button" href={SITE.github}>View GitHub</a>
+    </p>
   </div>
 </Base>

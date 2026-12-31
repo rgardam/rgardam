@@ -2,6 +2,8 @@
 title: Let GitHub Actions call your API without storing a secret
 summary: GitHub signs a short-lived token for every job. Check it in your API, including the one claim that says whose workflow is calling.
 date: 2026-12-31
+topic: delivery
+featured: true
 testedOn: Node.js 22, jose 6.3
 ---
 

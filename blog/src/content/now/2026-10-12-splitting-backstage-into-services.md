@@ -1,6 +1,8 @@
 ---
 title: Splitting Backstage into services that scale on their own
+summary: Six backends instead of one, so a code change rebuilds only the images that contain it.
 date: 2026-10-12
+topic: platforms
 ---
 
 I've been running [Backstage](https://backstage.io) as separate services

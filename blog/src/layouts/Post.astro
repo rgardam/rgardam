@@ -1,33 +1,30 @@
 ---
 import type { MarkdownHeading } from 'astro';
 import Base from './Base.astro';
-import { formatDate, SITE } from '../lib/site';
+import { formatDate, link, readingMinutes, SITE, type Post } from '../lib/site';
+import { TOPICS } from '../lib/topics';
 
 interface Props {
-  title: string;
-  date: Date;
-  updated?: Date;
-  summary?: string;
-  testedOn?: string;
-  minutes?: number;
-  headings?: MarkdownHeading[];
-  /** The Markdown file, relative to src/content */
-  source: string;
+  post: Post;
+  headings: MarkdownHeading[];
 }
-const { title, date, updated, summary, testedOn, minutes, headings = [], source } = Astro.props;
+const { post, headings } = Astro.props;
+const { title, date, summary, topic } = post.data;
+const { updated, testedOn } = post.collection === 'tutorials' ? post.data : {};
+const source = `${SITE.source}/${post.collection}/${post.id}.md`;
 ---
 
 <Base title={title} description={summary} article>
-  <article class:list={['wrap', 'band', 'post', { toc: headings.length > 1 }]}>
+  <article class="wrap post">
     <header>
+      <p class="topic"><a href={link(`blog/topic/${topic}/`)}>{TOPICS[topic].name}</a></p>
       <h1>{title}</h1>
       {summary && <p class="lead">{summary}</p>}
       <p class="meta">
         <time datetime={date.toISOString()}>{formatDate(date)}</time>
-        {updated && <> · Updated {formatDate(updated)}</>}
-        {minutes && <> · {minutes} min read</>}
+        {updated && <> · Updated {formatDate(updated)}</>} · {readingMinutes(post.body)} min read
+        {testedOn && <span>Tested on {testedOn}</span>}
       </p>
-      {testedOn && <p class="meta">Tested on {testedOn}</p>}
     </header>
     {
       headings.length > 1 && (
@@ -45,8 +42,11 @@ const { title, date, updated, summary, testedOn, minutes, headings = [], source 
     }
     <div class="prose">
       <slot />
-      <p class="fix"><a href={`${SITE.source}/${source}`}>Spotted a mistake? Edit this page on GitHub</a></p>
     </div>
+    <p class="links end">
+      <a href={link('blog/')}>All posts</a>
+      <a href={source}>Edit this page on GitHub</a>
+    </p>
   </article>
 </Base>
 

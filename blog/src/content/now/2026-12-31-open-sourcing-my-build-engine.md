@@ -2,6 +2,8 @@
 title: I’m open-sourcing my build engine
 summary: AI agents plan, build and review each change. Tests decide what gets merged. And once a day, the engine works out how to get better at it.
 date: 2026-12-31
+topic: agents
+featured: true
 ---
 
 I’m making my [build engine](https://github.com/Loomia-AI/build-engine) open

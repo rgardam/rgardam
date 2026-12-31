@@ -1,23 +1,24 @@
 ---
-// An update in a list: in full when it is short, or its summary and a link
+// An update on the Now page: in full when it is short, or its summary and a link
 import { render, type CollectionEntry } from 'astro:content';
-import { link } from '../lib/site';
+import { postLink, readingMinutes } from '../lib/site';
 
 interface Props {
   update: CollectionEntry<'now'>;
 }
 const { update } = Astro.props;
-const { summary } = update.data;
+const { summary, title } = update.data;
+const short = readingMinutes(update.body) <= 1;
 const { Content } = await render(update);
 ---
 
 {
-  summary ? (
+  summary && !short ? (
     <>
       <p>{summary}</p>
       <p>
-        <a href={link(`now/${update.id}/`)}>
-          Read more<span class="hidden"> about {update.data.title}</span>
+        <a href={postLink(update.id)}>
+          Read more<span class="hidden"> about {title}</span>
         </a>
       </p>
     </>

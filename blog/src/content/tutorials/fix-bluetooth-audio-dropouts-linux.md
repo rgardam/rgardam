@@ -2,6 +2,7 @@
 title: Fix Bluetooth audio that keeps dropping out on Linux
 summary: If your headphones cut out every few seconds and every log looks clean, check whether the Bluetooth link is going to sleep between packets.
 date: 2026-12-31
+topic: linux
 testedOn: Ubuntu 24.04, PipeWire 1.0.5, BlueZ 5.72, MacBook Pro 11,3, AirPods Pro 1
 ---
 

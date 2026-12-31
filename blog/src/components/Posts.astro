@@ -1,0 +1,30 @@
+---
+import { formatDate, postLink, readingMinutes, type Post } from '../lib/site';
+import { TOPICS } from '../lib/topics';
+
+interface Props {
+  posts: Post[];
+}
+const { posts } = Astro.props;
+---
+
+<ul class="posts">
+  {
+    posts.map(({ id, data, body, collection }) => (
+      <li>
+        <p class="topic">
+          {TOPICS[data.topic].name}
+          {collection === 'tutorials' && <span>Tutorial</span>}
+        </p>
+        <h3>
+          <a href={postLink(id)}>{data.title}</a>
+        </h3>
+        {data.summary && <p>{data.summary}</p>}
+        <p class="meta">
+          {data.draft && 'Draft · '}
+          <time datetime={data.date.toISOString()}>{formatDate(data.date)}</time> · {readingMinutes(body)} min read
+        </p>
+      </li>
+    ))
+  }
+</ul>

@@ -8,7 +8,7 @@ import sitemap from '@astrojs/sitemap';
 const site = process.env.SITE_ORIGIN || 'https://rgardam.github.io';
 const base = process.env.BASE_PATH ?? '/rgardam';
 
-// Posts link to each other as /tutorials/some-post/, wherever the site lives
+// Posts link to each other as /blog/some-post/, wherever the site lives
 const linksFromBase = {
   name: 'links-from-base',
   element: {

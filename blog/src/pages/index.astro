@@ -1,66 +1,103 @@
 ---
 import Base from '../layouts/Base.astro';
-import Update from '../components/Update.astro';
-import Tutorials from '../components/Tutorials.astro';
-import { formatDate, getTutorials, getUpdates, link } from '../lib/site';
+import Photo from '../components/Photo.astro';
+import Posts from '../components/Posts.astro';
+import { getPosts, link, postLink, SITE } from '../lib/site';
+import { projects } from '../lib/projects';
+import { TOPICS, type Topic } from '../lib/topics';
 
-const [latest, ...earlier] = await getUpdates();
-const tutorials = await getTutorials();
-const shown = { updates: 5, tutorials: 6 };
+const posts = await getPosts();
+const featured = posts.filter(({ data }) => data.featured).slice(0, 4);
+const latest = posts.filter(post => !featured.includes(post)).slice(0, 4);
+const topics = (Object.keys(TOPICS) as Topic[]).filter(key => posts.some(({ data }) => data.topic === key));
 ---
 
 <Base>
-  <div class="wrap band">
-    <h1 class="hello">I’m Rob, CTO at Loomia.</h1>
-    <p class="lead">
-      I’m a product and software engineer focused on agentic flows and tools that help developers
-      move faster. Here I post what I’m working on, and tutorials for doing it yourself.
-    </p>
-  </div>
-
-  {
-    latest && (
-      <section class="wrap row">
-        <div class="side">
-          <h2>Right now</h2>
-          <time datetime={latest.data.date.toISOString()}>{formatDate(latest.data.date)}</time>
-        </div>
-        <div class="prose">
-          <h3>
-            <a href={link(`now/${latest.id}/`)}>{latest.data.title}</a>
-          </h3>
-          <Update update={latest} />
-        </div>
-      </section>
-    )
-  }
-
-  <section class="wrap row">
-    <div class="side">
-      <h2>Tutorials</h2>
-      {tutorials.length > shown.tutorials && <a href={link('tutorials/')}>All tutorials</a>}
+  <section class="wrap hero">
+    <div>
+      <h1>Rob Gardam</h1>
+      <p class="role">CTO, Loomia</p>
+      <p class="says">I build <em>agentic flows</em> and tools that make developers faster.</p>
+      <p class="lead">
+        I’m a product and software engineer. Here I post what I’m working on, and tutorials for
+        doing it yourself.
+      </p>
+      <p class="buttons">
+        <a class="button main" href={link('blog/')}>Read the blog</a>
+        <a class="button" href={link('projects/')}>Explore projects</a>
+      </p>
+      <p class="links">
+        <a href={link('about/')}>About me</a>
+        <a href={SITE.github}>GitHub</a>
+        <a href={link('rss.xml')}>RSS</a>
+      </p>
     </div>
-    <Tutorials tutorials={tutorials.slice(0, shown.tutorials)} />
+    <Photo />
   </section>
 
-  {
-    earlier.length > 0 && (
-      <section class="wrap row">
-        <div class="side">
-          <h2>Earlier</h2>
-          <a href={link('now/')}>All updates</a>
-        </div>
-        <ul class="list">
-          {earlier.slice(0, shown.updates).map(({ id, data }) => (
-            <li>
-              <h3>
-                <a href={link(`now/${id}/`)}>{data.title}</a>
-              </h3>
-              <p class="meta">{formatDate(data.date)}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )
-  }
+  <section class="wrap part">
+    <h2>What I write about</h2>
+    <ul class="topics">
+      {
+        topics.map(key => (
+          <li>
+            <h3>
+              <a href={link(`blog/topic/${key}/`)}>{TOPICS[key].name}</a>
+            </h3>
+            <p>{TOPICS[key].text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="wrap part">
+    <div class="head">
+      <h2>Writing</h2>
+      <a href={link('blog/')}>All posts</a>
+    </div>
+    {
+      featured.length > 0 && (
+        <>
+          <p class="label">Start here</p>
+          <Posts posts={featured} />
+        </>
+      )
+    }
+    {
+      latest.length > 0 && (
+        <>
+          <p class="label">{featured.length > 0 ? 'More posts' : 'Latest'}</p>
+          <Posts posts={latest} />
+        </>
+      )
+    }
+  </section>
+
+  <section class="wrap part">
+    <div class="head">
+      <h2>Selected work</h2>
+      <a href={link('projects/')}>All projects</a>
+    </div>
+    <ul class="work">
+      {
+        projects.slice(0, 3).map(({ name, repo, text, post }) => (
+          <li>
+            <h3>{name}</h3>
+            <p>{text}</p>
+            <p class="links">
+              {post && (
+                <a href={postLink(post)}>
+                  Read the post<span class="hidden"> about {name}</span>
+                </a>
+              )}
+              <a href={`https://github.com/${repo}`}>
+                GitHub<span class="hidden">: {name}</span>
+              </a>
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
 </Base>

@@ -15,22 +15,26 @@ export function link(path = ''): string {
 
 const day = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric',
-  month: 'long',
+  month: 'short',
   year: 'numeric',
   timeZone: 'UTC',
 });
 export const formatDate = (date: Date) => day.format(date);
 
-type Dated = { id: string; data: { date: Date; draft: boolean } };
 // Drafts show up in `npm run dev` only
-const visible = ({ data }: Dated) => import.meta.env.DEV || !data.draft;
-const newestFirst = (a: Dated, b: Dated) =>
-  b.data.date.valueOf() - a.data.date.valueOf() || b.id.localeCompare(a.id);
+const visible = ({ data }: { data: { draft: boolean } }) => import.meta.env.DEV || !data.draft;
 
-export const getUpdates = async () =>
-  (await getCollection('now', visible)).sort(newestFirst);
-export const getTutorials = async () =>
-  (await getCollection('tutorials', visible)).sort(newestFirst);
+/** Every update and tutorial, newest first */
+export async function getPosts() {
+  const posts = [
+    ...(await getCollection('now', visible)),
+    ...(await getCollection('tutorials', visible)),
+  ];
+  return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || a.id.localeCompare(b.id));
+}
+export type Post = Awaited<ReturnType<typeof getPosts>>[number];
+
+export const postLink = (id: string) => link(`blog/${id}/`);
 
 export function readingMinutes(markdown = ''): number {
   return Math.max(1, Math.round(markdown.split(/\s+/).length / 200));

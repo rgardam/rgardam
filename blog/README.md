@@ -7,7 +7,7 @@ Every post is a Markdown file. Push it to `main` and the site updates itself.
 | Now      | A short update on what I'm working on | `src/content/now`       |
 | Tutorial | Something others can follow           | `src/content/tutorials` |
 
-The newest update is shown in full at the top of the front page.
+Both kinds are listed on the Blog page. The Now page has the updates only, and shows short ones in full.
 
 ## Write a post
 
@@ -27,9 +27,17 @@ from another post.
 - Put images in `src/images/` and link them as `![What it shows](../../images/image.png "Caption")`.
 - A diagram is two SVG files in `src/diagrams/`: `name.svg` and, for phones, `name-small.svg`. Link it as
   `![What it shows](diagram:name "Caption")`. The boxes are plain text, so you can edit them by hand.
-- Link to other posts from the top of the site, such as `/tutorials/some-post/`.
-- A longer update can have a `summary:`. The front page then shows that and a link, not the whole text.
+- Link to other posts from the top of the site, such as `/blog/some-post/`. The address is the file's name.
+- `topic:` is one of those in `src/lib/topics.ts`. Add a line there for a new one.
+- `featured: true` puts a post under "Start here" on the front page.
+- Give an update a `summary:` for the lists. If it's longer than about a minute's read, the Now page shows that and a
+  link, not the whole text.
 - Set `updated: 2027-01-15` on a tutorial when you revise it.
+
+## Everything else
+
+- Projects are in `src/lib/projects.ts`. The first three are on the front page.
+- For a photo on the front page and About, add a square one as `src/images/me.jpg`.
 
 ## How it gets published
 

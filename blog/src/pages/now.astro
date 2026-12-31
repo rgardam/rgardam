@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import Update from '../components/Update.astro';
+import { formatDate, getPosts, postLink } from '../lib/site';
+
+const updates = (await getPosts()).filter(post => post.collection === 'now');
+---
+
+<Base title="Now" description="What I'm working on right now.">
+  <div class="wrap page">
+    <h1>Now</h1>
+    <p class="lead">What I’m working on, newest first.</p>
+    <ul class="posts">
+      {
+        updates.map(update => (
+          <li class="prose">
+            <h2>
+              <a href={postLink(update.id)}>{update.data.title}</a>
+            </h2>
+            <p class="meta">
+              <time datetime={update.data.date.toISOString()}>{formatDate(update.data.date)}</time>
+            </p>
+            <Update update={update} />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>

@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import { postLink } from '../lib/site';
+import { projects } from '../lib/projects';
+---
+
+<Base title="Projects" description="Open-source projects I've built.">
+  <div class="wrap page">
+    <h1>Projects</h1>
+    <p class="lead">Open-source tools, proofs of concept and fixes.</p>
+    <ul class="posts">
+      {
+        projects.map(({ name, repo, text, post }) => (
+          <li>
+            <h2>{name}</h2>
+            <p>{text}</p>
+            <p class="links">
+              {post && (
+                <a href={postLink(post)}>
+                  Read the post<span class="hidden"> about {name}</span>
+                </a>
+              )}
+              <a href={`https://github.com/${repo}`}>
+                GitHub<span class="hidden">: {name}</span>
+              </a>
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>

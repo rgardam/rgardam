@@ -1,0 +1,11 @@
+---
+// Shows src/images/me.jpg (or .png, .webp) once there is one
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+const [photo] = Object.values(
+  import.meta.glob<{ default: ImageMetadata }>('../images/me.{jpg,jpeg,png,webp}', { eager: true })
+);
+---
+
+{photo && <Image class="photo" src={photo.default} width={320} height={320} alt="Rob Gardam" />}
