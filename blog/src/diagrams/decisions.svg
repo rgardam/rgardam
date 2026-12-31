@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 704 218">
+  <g class="person">
+    <rect x="0" y="74" width="150" height="72" rx="6"/>
+    <text class="t" x="75" y="106">A question</text>
+    <text x="75" y="125">options, and a pick</text>
+  </g>
+  <path class="line" d="M153 110L187 110M179 105L187 110L179 115"/>
+  <g class="agent">
+    <rect x="190" y="74" width="170" height="72" rx="6"/>
+    <text class="t" x="275" y="106">Sorted</text>
+    <text x="275" y="125">then checked by code</text>
+  </g>
+  <path class="line" d="M363 110L390 110"/>
+  <g class="code">
+    <rect x="420" y="2" width="284" height="62" rx="6"/>
+    <text class="t" x="562" y="29">Already decided</text>
+    <text x="562" y="48">an earlier answer covers it</text>
+  </g>
+  <g class="agent">
+    <rect x="420" y="78" width="284" height="62" rx="6"/>
+    <text class="t" x="562" y="105">The staff engineer</text>
+    <text x="562" y="124">a call that can be undone</text>
+  </g>
+  <g class="person">
+    <rect x="420" y="154" width="284" height="62" rx="6"/>
+    <text class="t" x="562" y="181">You</text>
+    <text x="562" y="200">money, accounts, what people see</text>
+  </g>
+  <path class="line" d="M390 110L390 33L417 33M409 28L417 33L409 38"/>
+  <path class="line" d="M390 110L417 110M409 105L417 110L409 115"/>
+  <path class="line" d="M390 110L390 185L417 185M409 180L417 185L409 190"/>
+</svg>

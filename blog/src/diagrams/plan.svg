@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 704 186">
+  <g class="code">
+    <rect x="0" y="4" width="120" height="92" rx="6"/>
+    <text class="t" x="60" y="37">Pack</text>
+    <text x="60" y="56">the brief, rules,</text>
+    <text x="60" y="74">past lessons</text>
+  </g>
+  <g class="agent">
+    <rect x="146" y="4" width="120" height="92" rx="6"/>
+    <text class="t" x="206" y="37">Planner</text>
+    <text x="206" y="56">reads the code,</text>
+    <text x="206" y="74">changes nothing</text>
+  </g>
+  <g class="code">
+    <rect x="292" y="4" width="120" height="92" rx="6"/>
+    <text class="t" x="352" y="37">Fixed checks</text>
+    <text x="352" y="56">can this plan</text>
+    <text x="352" y="74">work at all?</text>
+  </g>
+  <g class="agent">
+    <rect x="438" y="4" width="120" height="92" rx="6"/>
+    <text class="t" x="498" y="37">Second model</text>
+    <text x="498" y="56">only for</text>
+    <text x="498" y="74">riskier plans</text>
+  </g>
+  <g class="code">
+    <rect x="584" y="4" width="120" height="92" rx="6"/>
+    <text class="t" x="644" y="37">Approved</text>
+    <text x="644" y="56">the build</text>
+    <text x="644" y="74">starts</text>
+  </g>
+  <path class="line" d="M123 50L143 50M135 45L143 50L135 55"/>
+  <path class="line" d="M269 50L289 50M281 45L289 50L281 55"/>
+  <path class="line" d="M415 50L435 50M427 45L435 50L427 55"/>
+  <path class="line" d="M561 50L581 50M573 45L581 50L573 55"/>
+  <path class="back" d="M352 99L352 124L222 124L222 99M217 107L222 99L227 107"/>
+  <text class="note" x="287" y="142" text-anchor="middle">refused: mend it</text>
+  <path class="back" d="M498 99L498 160L190 160L190 99M185 107L190 99L195 107"/>
+  <text class="note" x="352" y="178" text-anchor="middle">changes wanted: plan again, four rounds at most</text>
+</svg>

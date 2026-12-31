@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 636">
+  <g class="agent"><rect x="1" y="1" width="22" height="14" rx="3"/></g>
+  <text class="note" x="31" y="13">an AI agent</text>
+  <g class="code"><rect x="129" y="1" width="22" height="14" rx="3"/></g>
+  <text class="note" x="159" y="13">ordinary code</text>
+  <g class="person"><rect x="1" y="25" width="22" height="14" rx="-253"/></g>
+  <text class="note" x="31" y="37">a person</text>
+  <g class="person">
+    <rect x="20" y="64" width="300" height="58" rx="6"/>
+    <text class="t" x="170" y="89">Work item</text>
+    <text x="170" y="108">your brief</text>
+  </g>
+  <g class="code">
+    <rect x="20" y="146" width="300" height="58" rx="6"/>
+    <text class="t" x="170" y="171">Dispatcher</text>
+    <text x="170" y="190">picks what’s next</text>
+  </g>
+  <g class="agent">
+    <rect x="20" y="228" width="300" height="58" rx="6"/>
+    <text class="t" x="170" y="253">Plan</text>
+    <text x="170" y="272">how to do it</text>
+  </g>
+  <g class="agent">
+    <rect x="20" y="310" width="300" height="58" rx="6"/>
+    <text class="t" x="170" y="335">Build</text>
+    <text x="170" y="354">make it, judge it</text>
+  </g>
+  <g class="code">
+    <rect x="20" y="392" width="300" height="58" rx="6"/>
+    <text class="t" x="170" y="417">Merge</text>
+    <text x="170" y="436">one at a time</text>
+  </g>
+  <path class="line" d="M170 125L170 143M165 135L170 143L175 135"/>
+  <path class="line" d="M170 207L170 225M165 217L170 225L175 217"/>
+  <path class="line" d="M170 289L170 307M165 299L170 307L175 299"/>
+  <path class="line" d="M170 371L170 389M165 381L170 389L175 381"/>
+  <g class="agent">
+    <rect x="0" y="506" width="164" height="58" rx="6"/>
+    <text class="t" x="82" y="531">Staff engineer</text>
+    <text x="82" y="550">unsticks things</text>
+  </g>
+  <g class="person">
+    <rect x="176" y="506" width="164" height="58" rx="6"/>
+    <text class="t" x="258" y="531">Decisions</text>
+    <text x="258" y="550">questions for you</text>
+  </g>
+  <g class="code">
+    <rect x="0" y="576" width="164" height="58" rx="6"/>
+    <text class="t" x="82" y="601">Nightly run</text>
+    <text x="82" y="620">all the tests on main</text>
+  </g>
+  <g class="agent">
+    <rect x="176" y="576" width="164" height="58" rx="6"/>
+    <text class="t" x="258" y="601">Daily retro</text>
+    <text x="258" y="620">what to improve</text>
+  </g>
+  <text class="note" x="170" y="484" text-anchor="middle">around them, all the time</text>
+</svg>

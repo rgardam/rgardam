@@ -24,7 +24,9 @@ from another post.
 
 - `draft: true` keeps a post off the site. It still shows in `npm run dev`, and
   anyone can read it in this repository, because the repository is public.
-- Put images next to the post and link them as `![What it shows](./image.png)`.
+- Put images in `src/images/` and link them as `![What it shows](../../images/image.png "Caption")`.
+- A diagram is two SVG files in `src/diagrams/`: `name.svg` and, for phones, `name-small.svg`. Link it as
+  `![What it shows](diagram:name "Caption")`. The boxes are plain text, so you can edit them by hand.
 - Link to other posts from the top of the site, such as `/tutorials/some-post/`.
 - A longer update can have a `summary:`. The front page then shows that and a link, not the whole text.
 - Set `updated: 2027-01-15` on a tutorial when you revise it.

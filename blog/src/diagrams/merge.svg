@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 704 190">
+  <g class="code">
+    <rect x="0" y="4" width="120" height="92" rx="6"/>
+    <text class="t" x="60" y="37">Take a turn</text>
+    <text x="60" y="56">one change</text>
+    <text x="60" y="74">at a time</text>
+  </g>
+  <g class="code">
+    <rect x="146" y="4" width="120" height="92" rx="6"/>
+    <text class="t" x="206" y="37">Bring in main</text>
+    <text x="206" y="56">whatever merged</text>
+    <text x="206" y="74">since</text>
+  </g>
+  <g class="code">
+    <rect x="292" y="4" width="120" height="92" rx="6"/>
+    <text class="t" x="352" y="37">Local CI</text>
+    <text x="352" y="56">on exactly what</text>
+    <text x="352" y="74">will merge</text>
+  </g>
+  <g class="code">
+    <rect x="438" y="4" width="120" height="92" rx="6"/>
+    <text class="t" x="498" y="37">Pull request</text>
+    <text x="498" y="56">with every</text>
+    <text x="498" y="74">report in it</text>
+  </g>
+  <g class="code">
+    <rect x="584" y="4" width="120" height="92" rx="6"/>
+    <text class="t" x="644" y="37">Merge</text>
+    <text x="644" y="56">squashed, at that</text>
+    <text x="644" y="74">exact commit</text>
+  </g>
+  <path class="line" d="M123 50L143 50M135 45L143 50L135 55"/>
+  <path class="line" d="M269 50L289 50M281 45L289 50L281 55"/>
+  <path class="line" d="M415 50L435 50M427 45L435 50L427 55"/>
+  <path class="line" d="M561 50L581 50M573 45L581 50L573 55"/>
+  <path class="line" d="M206 99L206 128M201 120L206 128L211 120"/>
+  <g class="code">
+    <rect x="71" y="132" width="350" height="54" rx="6"/>
+    <text class="t" x="246" y="155">Main had moved?</text>
+    <text x="246" y="174">gate, review and CI all run again, side by side</text>
+  </g>
+</svg>

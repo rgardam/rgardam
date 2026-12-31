@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 704 186">
+  <g class="person">
+    <rect x="0" y="4" width="146" height="92" rx="6"/>
+    <text class="t" x="73" y="37">You</text>
+    <text x="73" y="56">in Claude Code,</text>
+    <text x="73" y="74">over MCP</text>
+  </g>
+  <g class="agent">
+    <rect x="186" y="4" width="146" height="92" rx="6"/>
+    <text class="t" x="259" y="37">Staff engineer</text>
+    <text x="259" y="56">reads the code</text>
+    <text x="259" y="74">and the logs</text>
+  </g>
+  <g class="code">
+    <rect x="372" y="4" width="146" height="92" rx="6"/>
+    <text class="t" x="445" y="37">Rule check</text>
+    <text x="445" y="56">may it do</text>
+    <text x="445" y="74">this one?</text>
+  </g>
+  <g class="code">
+    <rect x="558" y="4" width="146" height="92" rx="6"/>
+    <text class="t" x="631" y="37">Carried out</text>
+    <text x="631" y="56">a ruling, a split,</text>
+    <text x="631" y="74">a new item</text>
+  </g>
+  <path class="line" d="M149 50L183 50M175 45L183 50L175 55"/>
+  <path class="line" d="M335 50L369 50M361 45L369 50L361 55"/>
+  <path class="line" d="M521 50L555 50M547 45L555 50L547 55"/>
+  <path class="back" d="M445 99L445 124L277 124L277 99M272 107L277 99L282 107"/>
+  <text class="note" x="361" y="142" text-anchor="middle">refused, with the reason</text>
+  <path class="back" d="M631 99L631 160L73 160L73 99M68 107L73 99L78 107"/>
+  <text class="note" x="352" y="178" text-anchor="middle">what it did and why, in its log</text>
+</svg>

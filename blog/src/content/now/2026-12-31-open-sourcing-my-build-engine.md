@@ -1,16 +1,29 @@
 ---
 title: I’m open-sourcing my build engine
-summary: You give it a brief. AI agents plan, build and review the change, and tests decide whether it gets merged.
+summary: AI agents plan, build and review each change. Tests decide what gets merged. And once a day, the engine works out how to get better at it.
 date: 2026-12-31
 ---
 
 I’m making my [build engine](https://github.com/rgardam/build-engine) open
 source. You give it a piece of work, and it takes that work from an idea to a
-merged pull request. AI agents plan it, build it and review it. Tests decide
-what gets in.
+merged pull request. It runs on your own Linux machine, with your own Claude
+sign-in, against your own repositories.
 
-You run it on your own Linux machine, with your own Claude sign-in, against
-your own repositories.
+Two parts of it are worth the read even if you never run it: there’s a
+[staff engineer](#a-staff-engineer-you-talk-to-over-mcp) inside that you talk to
+over MCP, and a [daily retro](#it-improves-itself) where the engine proposes
+changes to itself and then checks whether they helped.
+
+## The whole thing on one page
+
+![A work item goes to the dispatcher, then through a plan and a build to a merge. A staff engineer, decisions, a nightly run and a daily retro work around that line, and feed answers and new work back in.](diagram:map "The line at the top is one change. The boxes below it keep the line moving.")
+
+It all runs as workflows in [Temporal](https://temporal.io), which records each
+step. If the machine restarts, the work carries on from where it was, and you can
+read back exactly what happened in any run.
+
+The colours matter. Agents propose, and ordinary code decides what happens
+next. No agent can merge a change or sign off its own work.
 
 ## It starts with a brief
 
@@ -30,44 +43,144 @@ the next high water after `hour`, and `node src/cli.js next <hour>` prints it.
 - `npm test` passes, with a new test for the line above.
 ```
 
-The “Done when” lines matter most, because each one becomes a check. Most of
-them are commands that the engine runs itself. Some can only be judged by a
-person, and those wait for one.
+Each “Done when” line becomes a check. Most are commands that the engine runs
+itself. A line that only a person can judge waits for a person.
 
-## Then it goes through these steps
+The dispatcher looks at everything that’s ready and starts the most urgent
+item. It holds back when the machine is short of memory, or when you’re close to
+your Claude usage limit.
 
-1. **Plan.** One agent reads the code and writes a plan. It can’t change
-   anything. Fixed checks, with no AI in them, throw out a plan that can’t
-   work, and a second model reads the riskier ones.
-2. **Build.** Another agent makes the change in its own checkout.
-3. **Judge.** The checks run in a sandbox, a separate session that never saw
-   the build reviews the change, and the project’s CI runs on your machine. All
-   three look at the same commit.
-4. **Fix.** Whatever fails goes back to the builder, for three rounds at most.
-   After that it stops and asks.
-5. **Merge.** Changes go in one at a time, the most urgent first.
+![The dashboard’s Graph page: a decision about deleted notes blocks the item Undo a deleted note, and Export a folder as one file blocks Export every folder at once.](../../images/build-engine/graph.png "The dashboard shows what waits on what. All the screenshots here come from the engine’s trial mode: the workflows are real, but the items and words are made up, and no model was called.")
+
+## Planning
+
+![A pack of knowledge goes to the planner, then to fixed checks, then for riskier plans to a second model, and then the plan is approved. Refused plans go back to the planner.](diagram:plan "Nothing gets built until the plan holds up.")
+
+The planner gets a pack: the brief, the rules, the decisions that apply, and what
+earlier builds learned about those files. It can read the code but not change it.
+It answers with a list of files and one check for each “Done when” line.
+
+Then plain code tries to knock the plan down. Is every file in scope? Does it
+exist? Can each check fail at all? A `grep` that already passes today proves
+nothing, so it’s refused. Work that’s too big for one go gets split into two to
+five smaller items.
+
+A second model only reads the plans where a mistake would spread: the hard ones,
+the large ones, and the ones that touch things like sign-in or the database.
+
+## Building
+
+![The builder makes a change, the gate runs your checks, a reviewer reads it and local CI runs the project’s tests, then it merges. Anything that fails goes back to the builder. After three rounds it is held for a person.](diagram:build "Every step judges the same commit.")
+
+- **The builder** works in a checkout of its own.
+- **The gate** runs your “Done when” checks in a sandbox that can’t see your home
+  folder, your keys or your GitHub login.
+- **The reviewer** is a new session that never saw the build. It can be another
+  company’s model, so the author isn’t marking its own homework.
+- **Local CI** runs your GitHub workflow’s jobs on your own machine, apart from
+  any that need Docker. Those wait for a person.
+
+Whatever fails goes back to the builder with a note that says why. After three
+rounds the engine stops and asks.
+
+![One build as a timeline in Temporal: a build, a gate that fails, a second build, a gate that passes, a review, local CI, and then the merge.](../../images/build-engine/build.png "One build from the trial, as Temporal recorded it. The first gate fails, so there’s a second build. After that come the review, the turn to merge, local CI and the merge itself.")
 
 A small change takes about ten minutes. A real one can take an hour or two.
 
-## Agents don’t get the last word
+## Merging
 
-Agents propose, and ordinary code decides what happens. The agent that handles
-day-to-day questions, for example, can only suggest actions from a fixed list.
-A plain program checks each one before it’s carried out. The agent can’t answer
-for the owner, or tick off a check that it hasn’t seen work.
+![A change takes its turn, brings in main, runs local CI, opens a pull request and merges. If main had moved, the gate, the review and CI run again side by side.](diagram:merge "What was tested is exactly what gets merged.")
+
+Two changes can each pass and still break each other. So changes take turns. The
+one whose turn it is brings in the latest `main` first, and if that changed
+anything, all the judging runs again on the result. Only then does it open a
+pull request and squash it in, with the test and review reports attached.
 
 Merging is off when you first set it up. You turn it on once you’ve read what
 it built and you’re happy with it.
 
-## It keeps going
+## A staff engineer you talk to over MCP
 
-Every step is recorded in [Temporal](https://temporal.io), so a restart doesn’t
-lose work, and you can read back exactly what happened in any run.
+Things get stuck. A plan needs an answer, a build fails for the third time, a
+test on `main` turns red for no obvious reason. Somebody had to sit in front of
+the engine for that. Now a staff engineer does it: an agent that looks at what’s
+stuck every couple of minutes, reads the code and the logs, and gets it going.
 
-Once a day it can also look at its own work: what each change cost, where
-things got stuck, and what to do about it. It suggests up to three improvements
-to itself. The ones that are accepted go through the same steps as everything
-else, because the engine’s own repository is one of those it builds in.
+![You talk to the staff engineer from Claude Code over MCP. What it wants to do goes through a rule check, and is then carried out. Refusals go back to it with the reason, and what it did goes into a log you can read.](diagram:staff "The staff engineer suggests. A plain program checks each step before it happens.")
+
+The engine has its own MCP server, so you add it to Claude Code and talk to
+the staff engineer like a colleague:
+
+```text
+> staff_tell
+I need the folder export before the
+help page. Can it go first?
+
+Told, as m3acf94e3. staff_log has its
+answer once it has seen to it.
+
+> staff_log
+The export goes first now. The help
+page was behind it already, so nothing
+else moves.
+- priority of dry-T104: 1
+```
+
+It can rule on a question, split an item, file a new one, change what goes first
+or, if your project has one, try something out on a throwaway machine. It can’t answer a question that’s
+yours, release something that you put on hold, or tick off a check that it hasn’t
+seen work. Those limits are in code, not in its prompt. It’s optional, and
+`npm run staff -- start` starts it.
+
+![The dashboard’s Staff page: two things the staff engineer did, a message that it answered and a plan’s split that it accepted, each with a sentence that says why.](../../images/build-engine/staff.png "Everything it does, and why, is on the dashboard.")
+
+The same MCP server is how work gets in. Anyone you give a key can suggest a
+change from their own Claude Code or Codex, and it waits until the staff engineer
+or you have read it.
+
+## Only some questions reach you
+
+![A question with options is sorted by an agent and checked by code. It goes to an earlier decision, to the staff engineer, or to you.](diagram:decisions "Each question goes to whoever can answer it.")
+
+If you’ve already answered something like it, that answer stands. If it can be
+undone, the staff engineer decides. If it’s about money, accounts or what people
+see, it’s yours. Anything about money or the engine’s own safety rules always
+comes to you, whatever the agent that sorts them says.
+
+![The dashboard’s Decisions page: how long does a deleted note stay, with three options, and 30 days recommended.](../../images/build-engine/decision.png "A question comes with options, a recommendation, and what’s waiting for it. You can answer from your phone.")
+
+## It improves itself
+
+Most tools stay as good as the day you installed them. This one holds a retro on
+its own work once a day, and the thing it tries to improve is itself.
+
+![The engine measures the last day’s runs, the retro finds what cost the most and proposes a change that names a number it should move. You or the staff engineer say yes or no, and the engine builds it. The next day it checks whether the number moved.](diagram:retro "The loop closes: each change to the engine is judged by the next retro.")
+
+First, code measures the day: what got merged, how long it took, what was sent
+back and by which step, what waited for what, and how often someone had to step
+in. Then one agent reads those numbers and the engine’s own source, and looks
+for the cause of whatever cost the most.
+
+It can propose three changes at most, and none is a fine answer. Each proposal
+has to name the number that should move, and by how much. **The next retro looks
+at that number and says whether the change helped.** If it didn’t, that’s on the
+page too.
+
+It’s told what kind of change to prefer, in this order:
+
+1. remove a step that the engine doesn’t need;
+2. add a check in code;
+3. write a better rule for the plan or the brief;
+4. only then, add a sentence to a prompt, “because prompts only grow”.
+
+![The dashboard’s Retro page: eight changes merged, up from five. The last change helped: the full test run sent back one change, down from six. A new proposal asks for a number when a brief says fast or small.](../../images/build-engine/retro.png "A made-up day: yesterday’s change is graded first, then what slowed things down, then what to change next.")
+
+A proposal is only a proposal. It’s filed as a decision, and somebody has to say
+yes. If it would weaken a test, a review or a safety rule, that somebody is you.
+
+Once it’s accepted, the engine builds it like any other change: a plan, a build,
+a gate, a review. Before the new version takes over, its tests run and every run
+in progress is replayed against it. If anything fails, the old version stays.
 
 ## Try it
 

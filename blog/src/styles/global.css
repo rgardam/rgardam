@@ -346,6 +346,67 @@ time {
   padding: 2px 22px 18px;
   background: var(--code);
 }
+.prose figure {
+  margin: 30px 0 34px;
+}
+.prose figure img {
+  display: block;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+.prose figcaption {
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--soft);
+}
+
+/* diagrams: an agent's step is blue, ordinary code is plain, a person's is dashed */
+.diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font: 13px/1 var(--body);
+}
+.diagram text {
+  fill: var(--soft);
+}
+.diagram g text {
+  text-anchor: middle;
+}
+.diagram .t {
+  font-size: 15px;
+  font-weight: 650;
+  fill: var(--ink);
+}
+.diagram rect {
+  fill: var(--paper);
+  stroke: var(--soft);
+}
+.diagram .agent rect {
+  fill: color-mix(in srgb, var(--link) 10%, var(--paper));
+  stroke: var(--link);
+}
+.diagram .person rect {
+  fill: var(--code);
+  stroke: var(--ink);
+  stroke-dasharray: 4 3;
+}
+.diagram path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.diagram .back {
+  stroke: var(--soft);
+  stroke-dasharray: 4 3;
+}
+.diagram .small {
+  display: none;
+  max-width: 340px;
+}
+
 .post .prose .fix {
   margin-top: 56px;
   padding-top: 18px;
@@ -381,6 +442,12 @@ time {
   }
 }
 @media (max-width: 600px) {
+  .diagram .wide {
+    display: none;
+  }
+  .diagram .small {
+    display: block;
+  }
   /* the Copy button gets a line of its own instead of covering the code */
   .code pre {
     padding-top: 42px;

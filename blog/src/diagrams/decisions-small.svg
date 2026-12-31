@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 414">
+  <g class="person">
+    <rect x="40" y="2" width="260" height="60" rx="6"/>
+    <text class="t" x="170" y="28">A question</text>
+    <text x="170" y="47">options, and a pick</text>
+  </g>
+  <path class="line" d="M170 65L170 87M165 79L170 87L175 79"/>
+  <g class="agent">
+    <rect x="40" y="90" width="260" height="60" rx="6"/>
+    <text class="t" x="170" y="116">Sorted</text>
+    <text x="170" y="135">then checked by code</text>
+  </g>
+  <path class="line" d="M170 153L170 172L12 172L12 211L37 211M29 206L37 211L29 216"/>
+  <path class="line" d="M12 211L12 295L37 295M29 290L37 295L29 300"/>
+  <path class="line" d="M12 295L12 379L37 379M29 374L37 379L29 384"/>
+  <g class="code">
+    <rect x="40" y="180" width="300" height="62" rx="6"/>
+    <text class="t" x="190" y="207">Already decided</text>
+    <text x="190" y="226">an earlier answer covers it</text>
+  </g>
+  <g class="agent">
+    <rect x="40" y="264" width="300" height="62" rx="6"/>
+    <text class="t" x="190" y="291">The staff engineer</text>
+    <text x="190" y="310">a call that can be undone</text>
+  </g>
+  <g class="person">
+    <rect x="40" y="348" width="300" height="62" rx="6"/>
+    <text class="t" x="190" y="375">You</text>
+    <text x="190" y="394">money, accounts, what people see</text>
+  </g>
+</svg>

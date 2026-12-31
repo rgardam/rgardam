@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 704 150">
+  <g class="code">
+    <rect x="0" y="4" width="120" height="92" rx="6"/>
+    <text class="t" x="60" y="37">Measure</text>
+    <text x="60" y="56">every run of</text>
+    <text x="60" y="74">the last day</text>
+  </g>
+  <g class="agent">
+    <rect x="146" y="4" width="120" height="92" rx="6"/>
+    <text class="t" x="206" y="37">Retro</text>
+    <text x="206" y="56">what cost</text>
+    <text x="206" y="74">the most?</text>
+  </g>
+  <g class="code">
+    <rect x="292" y="4" width="120" height="92" rx="6"/>
+    <text class="t" x="352" y="37">Proposal</text>
+    <text x="352" y="56">names a number</text>
+    <text x="352" y="74">it should move</text>
+  </g>
+  <g class="person">
+    <rect x="438" y="4" width="120" height="92" rx="6"/>
+    <text class="t" x="498" y="37">Yes or no</text>
+    <text x="498" y="56">you, or the</text>
+    <text x="498" y="74">staff engineer</text>
+  </g>
+  <g class="agent">
+    <rect x="584" y="4" width="120" height="92" rx="6"/>
+    <text class="t" x="644" y="37">Build it</text>
+    <text x="644" y="56">like any</text>
+    <text x="644" y="74">other change</text>
+  </g>
+  <path class="line" d="M123 50L143 50M135 45L143 50L135 55"/>
+  <path class="line" d="M269 50L289 50M281 45L289 50L281 55"/>
+  <path class="line" d="M415 50L435 50M427 45L435 50L427 55"/>
+  <path class="line" d="M561 50L581 50M573 45L581 50L573 55"/>
+  <path class="back" d="M644 99L644 124L60 124L60 99M55 107L60 99L65 107"/>
+  <text class="note" x="352" y="143" text-anchor="middle">the next day: did that number move?</text>
+</svg>

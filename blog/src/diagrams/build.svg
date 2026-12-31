@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 704 206">
+  <g class="agent">
+    <rect x="0" y="4" width="120" height="72" rx="6"/>
+    <text class="t" x="60" y="36">Builder</text>
+    <text x="60" y="55">makes the change</text>
+  </g>
+  <g class="code">
+    <rect x="146" y="4" width="120" height="72" rx="6"/>
+    <text class="t" x="206" y="36">Gate</text>
+    <text x="206" y="55">runs your checks</text>
+  </g>
+  <g class="agent">
+    <rect x="292" y="4" width="120" height="72" rx="6"/>
+    <text class="t" x="352" y="36">Reviewer</text>
+    <text x="352" y="55">a new session</text>
+  </g>
+  <g class="code">
+    <rect x="438" y="4" width="120" height="72" rx="6"/>
+    <text class="t" x="498" y="36">Local CI</text>
+    <text x="498" y="55">the project’s tests</text>
+  </g>
+  <g class="code">
+    <rect x="584" y="4" width="120" height="72" rx="6"/>
+    <text class="t" x="644" y="36">Merge</text>
+    <text x="644" y="55">or wait for you</text>
+  </g>
+  <path class="line" d="M123 40L143 40M135 35L143 40L135 45"/>
+  <path class="line" d="M269 40L289 40M281 35L289 40L281 45"/>
+  <path class="line" d="M415 40L435 40M427 35L435 40L427 45"/>
+  <path class="line" d="M561 40L581 40M573 35L581 40L573 45"/>
+  <path class="back" d="M206 79L206 112"/>
+  <path class="back" d="M352 79L352 112"/>
+  <path class="back" d="M498 79L498 112"/>
+  <path class="back" d="M498 112L60 112L60 79M55 87L60 79L65 87"/>
+  <text class="note" x="352" y="132" text-anchor="middle">anything fails: back to the builder with a note, three rounds at most</text>
+  <g class="person">
+    <rect x="222" y="150" width="260" height="50" rx="6"/>
+    <text class="t" x="352" y="171">Held</text>
+    <text x="352" y="190">still failing, so it stops and asks</text>
+  </g>
+</svg>
