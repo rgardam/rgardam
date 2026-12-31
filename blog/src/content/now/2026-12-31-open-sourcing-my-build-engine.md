@@ -4,10 +4,11 @@ summary: AI agents plan, build and review each change. Tests decide what gets me
 date: 2026-12-31
 ---
 
-I’m making my [build engine](https://github.com/rgardam/build-engine) open
-source. You give it a piece of work, and it takes that work from an idea to a
-merged pull request. It runs on your own Linux machine, with your own Claude
-sign-in, against your own repositories.
+I’m making my [build engine](https://github.com/Loomia-AI/build-engine) open
+source, through [Loomia](https://github.com/Loomia-AI). You give it a piece of
+work, and it takes that work from an idea to a merged pull request. It runs on
+your own Linux machine, with your own Claude sign-in, against your own
+repositories.
 
 Two parts of it are worth the read even if you never run it: there’s a
 [staff engineer](#a-staff-engineer-you-talk-to-over-mcp) inside that you talk to
@@ -191,10 +192,10 @@ The setup guide is written for an agent, so the quickest way is to open Claude
 Code on that machine and say:
 
 ```text
-Read https://github.com/rgardam/build-engine/blob/main/docs/set-up.md
+Read https://github.com/Loomia-AI/build-engine/blob/main/docs/set-up.md
 and set up a build engine for me.
 ```
 
 It asks you a few questions first, and takes about half an hour. If something
 breaks or doesn’t make sense, please
-[open an issue](https://github.com/rgardam/build-engine/issues).
+[open an issue](https://github.com/Loomia-AI/build-engine/issues).

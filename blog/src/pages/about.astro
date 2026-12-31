@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 
 const projects = [
   [
-    'build-engine',
+    'Loomia-AI/build-engine',
     'Takes a piece of work from an idea to a merged change: AI agents plan, build and review it, and tests decide what gets in.',
   ],
   [
@@ -38,10 +38,10 @@ const projects = [
       <h2>Projects</h2>
       <dl>
         {
-          projects.map(([name, text]) => (
+          projects.map(([repo, text]) => (
             <>
               <dt>
-                <a href={`https://github.com/rgardam/${name}`}>{name}</a>
+                <a href={`https://github.com/${repo.includes('/') ? repo : `rgardam/${repo}`}`}>{repo.split('/').pop()}</a>
               </dt>
               <dd>{text}</dd>
             </>
