@@ -1,0 +1,29 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { formatDate, getUpdates, link } from '../../lib/site';
+
+const updates = await Promise.all(
+  (await getUpdates()).map(async entry => ({ entry, ...(await render(entry)) })),
+);
+---
+
+<Base title="Now" description="Short updates on what I'm working on.">
+  <div class="wrap band">
+    <h1>Now</h1>
+    <p class="lead">Short updates on what I'm working on, newest first.</p>
+    {
+      updates.map(({ entry, Content }) => (
+        <article class="update">
+          <time datetime={entry.data.date.toISOString()}>{formatDate(entry.data.date)}</time>
+          <div class="prose">
+            <h2>
+              <a href={link(`now/${entry.id}/`)}>{entry.data.title}</a>
+            </h2>
+            <Content />
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</Base>

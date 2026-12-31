@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import Gantry from '../components/Gantry.astro';
+import Harbour from '../components/Harbour.astro';
+import Tutorials from '../components/Tutorials.astro';
+import { formatDate, getTutorials, getUpdates, link } from '../lib/site';
+
+const [latest, ...earlier] = await getUpdates();
+const tutorials = await getTutorials();
+const shown = { updates: 5, tutorials: 6 };
+---
+
+<Base>
+  <section class="hero">
+    <Harbour />
+    <div class="wrap">
+      <div class="intro">
+        <h1>I build the platforms other engineers ship on</h1>
+        <p>This is where I post what I'm working on, and tutorials for doing it yourself.</p>
+      </div>
+      {latest && <Gantry update={latest} />}
+    </div>
+  </section>
+
+  <section class="wrap band">
+    <div class="head">
+      <h2>Tutorials</h2>
+      {tutorials.length > shown.tutorials && <a href={link('tutorials/')}>All tutorials</a>}
+    </div>
+    <Tutorials tutorials={tutorials.slice(0, shown.tutorials)} />
+  </section>
+
+  {
+    earlier.length > 0 && (
+      <section class="wrap band">
+        <div class="head">
+          <h2>Earlier updates</h2>
+          <a href={link('now/')}>All updates</a>
+        </div>
+        <ul class="log">
+          {earlier.slice(0, shown.updates).map(({ id, data }) => (
+            <li>
+              <a href={link(`now/${id}/`)}>{data.title}</a>
+              <time datetime={data.date.toISOString()}>{formatDate(data.date)}</time>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</Base>

@@ -1,0 +1,73 @@
+---
+import type { MarkdownHeading } from 'astro';
+import Base from './Base.astro';
+import { formatDate, SITE } from '../lib/site';
+
+interface Props {
+  title: string;
+  date: Date;
+  updated?: Date;
+  summary?: string;
+  testedOn?: string;
+  minutes?: number;
+  headings?: MarkdownHeading[];
+  /** The Markdown file, relative to src/content */
+  source: string;
+}
+const { title, date, updated, summary, testedOn, minutes, headings = [], source } = Astro.props;
+---
+
+<Base title={title} description={summary} article>
+  <article class:list={['wrap', 'band', 'post', { toc: headings.length > 1 }]}>
+    <header>
+      <h1>{title}</h1>
+      {summary && <p class="lead">{summary}</p>}
+      <p class="meta">
+        <time datetime={date.toISOString()}>{formatDate(date)}</time>
+        {updated && <> · Updated {formatDate(updated)}</>}
+        {minutes && <> · {minutes} min read</>}
+      </p>
+      {testedOn && <p class="meta">Tested on {testedOn}</p>}
+    </header>
+    {
+      headings.length > 1 && (
+        <nav class="contents" aria-label="On this page">
+          <h2>On this page</h2>
+          <ol>
+            {headings.map(({ slug, text }) => (
+              <li>
+                <a href={`#${slug}`}>{text}</a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+    <div class="prose">
+      <slot />
+      <p class="fix"><a href={`${SITE.source}/${source}`}>Spotted a mistake? Edit this page on GitHub</a></p>
+    </div>
+  </article>
+</Base>
+
+<script>
+  for (const pre of document.querySelectorAll<HTMLPreElement>('.prose pre')) {
+    const frame = document.createElement('div');
+    frame.className = 'code';
+    pre.replaceWith(frame);
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Copy';
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.textContent ?? '');
+        button.textContent = 'Copied';
+      } catch {
+        button.textContent = 'Copy failed';
+      }
+      setTimeout(() => (button.textContent = 'Copy'), 2000);
+    });
+    frame.append(pre, button);
+  }
+</script>

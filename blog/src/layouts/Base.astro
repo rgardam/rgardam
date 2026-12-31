@@ -1,0 +1,66 @@
+---
+import '@fontsource/barlow-condensed/latin-500.css';
+import '@fontsource/barlow-condensed/latin-600.css';
+import '@fontsource-variable/public-sans';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import { link, SITE } from '../lib/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  article?: boolean;
+}
+const { title, description = SITE.description, article = false } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const nav = [
+  ['Now', 'now/'],
+  ['Tutorials', 'tutorials/'],
+  ['About', 'about/'],
+];
+const current = (path: string) => Astro.url.pathname.startsWith(link(path));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={link('favicon.svg')} />
+    <link rel="alternate" type="application/rss+xml" title={SITE.title} href={link('rss.xml')} />
+    <meta property="og:title" content={title ?? SITE.title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:url" content={canonical} />
+    <meta name="color-scheme" content="light dark" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="wrap top">
+      <a class="name" href={link()}>Robert Gardam</a>
+      <nav aria-label="Main">
+        {
+          nav.map(([label, path]) => (
+            <a href={link(path)} aria-current={current(path) ? 'page' : undefined}>
+              {label}
+            </a>
+          ))
+        }
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer>
+      <div class="wrap">
+        <p>Robert Gardam</p>
+        <p>
+          <a href={SITE.github}>GitHub</a>
+          <a href={link('rss.xml')}>RSS feed</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
