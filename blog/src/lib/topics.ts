@@ -8,10 +8,6 @@ export const TOPICS = {
     name: 'Developer platforms',
     text: 'Backstage, and services that build, release and scale on their own',
   },
-  delivery: {
-    name: 'CI and security',
-    text: 'GitHub Actions, short-lived credentials and faster pipelines',
-  },
   linux: {
     name: 'Linux',
     text: 'Chasing hardware and audio problems down to their root cause',

@@ -17,4 +17,5 @@ parts too, and it still looks like one catalog to whoever is using it.
 
 It's all in
 [multi-deployment-backstage](https://github.com/rgardam/multi-deployment-backstage),
-with a guide to how each piece works.
+with a guide to how each piece works. To try it on your own app, start with
+[Run Backstage as multiple services](/blog/run-backstage-as-multiple-services/).

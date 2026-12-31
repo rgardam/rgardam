@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 414">
+  <g class="code">
+    <rect x="40" y="2" width="260" height="60" rx="6"/>
+    <text class="t" x="170" y="28">Gateway</text>
+    <text x="170" y="47">/api/catalog/</text>
+  </g>
+  <path class="line" d="M170 65L170 87M165 79L170 87L175 79"/>
+  <g class="agent">
+    <rect x="40" y="90" width="260" height="60" rx="6"/>
+    <text class="t" x="170" y="116">Catalog router</text>
+    <text x="170" y="135">which parts could match?</text>
+  </g>
+  <path class="line" d="M170 153L170 172L12 172L12 211L37 211M29 206L37 211L29 216"/>
+  <g class="code">
+    <rect x="40" y="182" width="260" height="60" rx="6"/>
+    <text class="t" x="170" y="208">People</text>
+    <text x="170" y="227">users and groups</text>
+  </g>
+  <g class="code">
+    <rect x="40" y="260" width="260" height="60" rx="6"/>
+    <text class="t" x="170" y="286">Payments</text>
+    <text x="170" y="305">one team’s namespace</text>
+  </g>
+  <g class="code">
+    <rect x="40" y="338" width="260" height="60" rx="6"/>
+    <text class="t" x="170" y="364">Everything else</text>
+    <text x="170" y="383">the default part</text>
+  </g>
+  <path class="line" d="M12 211L12 289L37 289M29 284L37 289L29 294"/>
+  <path class="line" d="M12 289L12 367L37 367M29 362L37 367L29 372"/>
+</svg>

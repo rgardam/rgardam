@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 704 244">
+  <g class="person">
+    <rect x="0" y="64" width="110" height="72" rx="6"/>
+    <text class="t" x="55" y="96">Browser</text>
+    <text x="55" y="115">one address</text>
+  </g>
+  <path class="line" d="M113 100L143 100M135 95L143 100L135 105"/>
+  <g class="code">
+    <rect x="146" y="64" width="150" height="72" rx="6"/>
+    <text class="t" x="221" y="96">Gateway</text>
+    <text x="221" y="115">nginx, port 8080</text>
+  </g>
+  <g class="code">
+    <rect x="444" y="4" width="260" height="72" rx="6"/>
+    <text class="t" x="574" y="36">Main backend</text>
+    <text x="574" y="55">catalog, docs, sign-in and the rest</text>
+  </g>
+  <g class="agent">
+    <rect x="444" y="124" width="260" height="72" rx="6"/>
+    <text class="t" x="574" y="156">Search backend</text>
+    <text x="574" y="175">only the search plugins</text>
+  </g>
+  <path class="line" d="M299 88L324 88L324 40L441 40M433 35L441 40L433 45"/>
+  <path class="line" d="M299 112L324 112L324 160L441 160M433 155L441 160L433 165"/>
+  <text class="note" x="384" y="30" text-anchor="middle">everything else</text>
+  <text class="note" x="384" y="150" text-anchor="middle">/api/search/</text>
+  <path class="back" d="M574 199L574 220L221 220L221 139M216 147L221 139L226 147"/>
+  <text class="note" x="398" y="239" text-anchor="middle">search asks for the catalog through the gateway too</text>
+</svg>

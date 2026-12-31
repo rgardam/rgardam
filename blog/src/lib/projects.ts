@@ -10,7 +10,7 @@ export const projects = [
     name: 'Multi-deployment Backstage',
     repo: 'rgardam/multi-deployment-backstage',
     text: 'Backstage as separately built, released and scaled services behind one gateway, with the software catalog split across several instances.',
-    post: '2026-10-12-splitting-backstage-into-services',
+    post: 'run-backstage-as-multiple-services',
   },
   {
     name: 'AirPods on Linux',
