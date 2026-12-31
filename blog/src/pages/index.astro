@@ -1,11 +1,10 @@
 ---
-import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import Update from '../components/Update.astro';
 import Tutorials from '../components/Tutorials.astro';
 import { formatDate, getTutorials, getUpdates, link } from '../lib/site';
 
 const [latest, ...earlier] = await getUpdates();
-const Latest = latest && (await render(latest)).Content;
 const tutorials = await getTutorials();
 const shown = { updates: 5, tutorials: 6 };
 ---
@@ -30,7 +29,7 @@ const shown = { updates: 5, tutorials: 6 };
           <h3>
             <a href={link(`now/${latest.id}/`)}>{latest.data.title}</a>
           </h3>
-          <Latest />
+          <Update update={latest} />
         </div>
       </section>
     )

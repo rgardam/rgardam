@@ -12,6 +12,7 @@ export async function GET(context: APIContext) {
     })),
     ...(await getUpdates()).map(({ id, data }) => ({
       title: data.title,
+      description: data.summary,
       pubDate: data.date,
       link: link(`now/${id}/`),
     })),

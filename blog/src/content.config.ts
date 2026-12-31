@@ -7,6 +7,8 @@ const now = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/now' }),
   schema: z.object({
     title: z.string(),
+    /** For a longer update: lists show this and a link, not the whole text */
+    summary: z.string().optional(),
     date: z.coerce.date(),
     draft: z.boolean().default(false),
   }),

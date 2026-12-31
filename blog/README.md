@@ -26,6 +26,7 @@ from another post.
   anyone can read it in this repository, because the repository is public.
 - Put images next to the post and link them as `![What it shows](./image.png)`.
 - Link to other posts from the top of the site, such as `/tutorials/some-post/`.
+- A longer update can have a `summary:`. The front page then shows that and a link, not the whole text.
 - Set `updated: 2027-01-15` on a tutorial when you revise it.
 
 ## How it gets published

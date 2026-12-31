@@ -10,6 +10,6 @@ const { entry } = Astro.props;
 const { Content } = await render(entry);
 ---
 
-<Post title={entry.data.title} date={entry.data.date} source={`now/${entry.id}.md`}>
+<Post {...entry.data} source={`now/${entry.id}.md`}>
   <Content />
 </Post>

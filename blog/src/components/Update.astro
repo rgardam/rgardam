@@ -1,0 +1,27 @@
+---
+// An update in a list: in full when it is short, or its summary and a link
+import { render, type CollectionEntry } from 'astro:content';
+import { link } from '../lib/site';
+
+interface Props {
+  update: CollectionEntry<'now'>;
+}
+const { update } = Astro.props;
+const { summary } = update.data;
+const { Content } = await render(update);
+---
+
+{
+  summary ? (
+    <>
+      <p>{summary}</p>
+      <p>
+        <a href={link(`now/${update.id}/`)}>
+          Read more<span class="hidden"> about {update.data.title}</span>
+        </a>
+      </p>
+    </>
+  ) : (
+    <Content />
+  )
+}
