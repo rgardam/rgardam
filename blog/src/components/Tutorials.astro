@@ -8,18 +8,18 @@ interface Props {
 const { tutorials } = Astro.props;
 ---
 
-<ul class="stack">
+<ul class="list">
   {
     tutorials.map(({ id, data, body }) => (
       <li>
-        <a class="box" href={link(`tutorials/${id}/`)}>
-          <h3>{data.title}</h3>
-          <p>{data.summary}</p>
-          <p class="meta">
-            {data.draft && 'Draft · '}
-            {formatDate(data.date)} · {readingMinutes(body)} min read
-          </p>
-        </a>
+        <h3>
+          <a href={link(`tutorials/${id}/`)}>{data.title}</a>
+        </h3>
+        <p>{data.summary}</p>
+        <p class="meta">
+          {data.draft && 'Draft · '}
+          {formatDate(data.date)} · {readingMinutes(body)} min read
+        </p>
       </li>
     ))
   }

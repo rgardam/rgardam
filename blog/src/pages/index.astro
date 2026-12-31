@@ -1,29 +1,40 @@
 ---
+import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import Gantry from '../components/Gantry.astro';
-import Harbour from '../components/Harbour.astro';
 import Tutorials from '../components/Tutorials.astro';
 import { formatDate, getTutorials, getUpdates, link } from '../lib/site';
 
 const [latest, ...earlier] = await getUpdates();
+const Latest = latest && (await render(latest)).Content;
 const tutorials = await getTutorials();
 const shown = { updates: 5, tutorials: 6 };
 ---
 
 <Base>
-  <section class="hero">
-    <Harbour />
-    <div class="wrap">
-      <div class="intro">
-        <h1>I build the platforms other engineers ship on</h1>
-        <p>This is where I post what I'm working on, and tutorials for doing it yourself.</p>
-      </div>
-      {latest && <Gantry update={latest} />}
-    </div>
-  </section>
+  <div class="wrap band">
+    <h1 class="hello">I’m a software engineer building tools for developers.</h1>
+    <p class="lead">This is where I post what I’m working on, and tutorials for doing it yourself.</p>
+  </div>
 
-  <section class="wrap band">
-    <div class="head">
+  {
+    latest && (
+      <section class="wrap row">
+        <div class="side">
+          <h2>Right now</h2>
+          <time datetime={latest.data.date.toISOString()}>{formatDate(latest.data.date)}</time>
+        </div>
+        <div class="prose">
+          <h3>
+            <a href={link(`now/${latest.id}/`)}>{latest.data.title}</a>
+          </h3>
+          <Latest />
+        </div>
+      </section>
+    )
+  }
+
+  <section class="wrap row">
+    <div class="side">
       <h2>Tutorials</h2>
       {tutorials.length > shown.tutorials && <a href={link('tutorials/')}>All tutorials</a>}
     </div>
@@ -32,16 +43,18 @@ const shown = { updates: 5, tutorials: 6 };
 
   {
     earlier.length > 0 && (
-      <section class="wrap band">
-        <div class="head">
-          <h2>Earlier updates</h2>
+      <section class="wrap row">
+        <div class="side">
+          <h2>Earlier</h2>
           <a href={link('now/')}>All updates</a>
         </div>
-        <ul class="log">
+        <ul class="list">
           {earlier.slice(0, shown.updates).map(({ id, data }) => (
             <li>
-              <a href={link(`now/${id}/`)}>{data.title}</a>
-              <time datetime={data.date.toISOString()}>{formatDate(data.date)}</time>
+              <h3>
+                <a href={link(`now/${id}/`)}>{data.title}</a>
+              </h3>
+              <p class="meta">{formatDate(data.date)}</p>
             </li>
           ))}
         </ul>

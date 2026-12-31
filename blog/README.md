@@ -7,7 +7,7 @@ Every post is a Markdown file. Push it to `main` and the site updates itself.
 | Now      | A short update on what I'm working on | `src/content/now`       |
 | Tutorial | Something others can follow           | `src/content/tutorials` |
 
-The newest update is the one hanging from the crane on the front page.
+The newest update is shown in full at the top of the front page.
 
 ## Write a post
 

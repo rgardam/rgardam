@@ -11,10 +11,11 @@ const updates = await Promise.all(
 <Base title="Now" description="Short updates on what I'm working on.">
   <div class="wrap band">
     <h1>Now</h1>
-    <p class="lead">Short updates on what I'm working on, newest first.</p>
+    <p class="lead">Short updates on what I’m working on, newest first.</p>
+  </div>
     {
       updates.map(({ entry, Content }) => (
-        <article class="update">
+        <article class="wrap row">
           <time datetime={entry.data.date.toISOString()}>{formatDate(entry.data.date)}</time>
           <div class="prose">
             <h2>
@@ -25,5 +26,4 @@ const updates = await Promise.all(
         </article>
       ))
     }
-  </div>
 </Base>

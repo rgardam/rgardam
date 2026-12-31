@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 export const SITE = {
   title: 'Robert Gardam',
   description:
-    "What I'm working on in infrastructure and developer tooling, and tutorials for doing it yourself.",
+    "I'm a software engineer building tools for developers. What I'm working on, and tutorials for doing it yourself.",
   github: 'https://github.com/rgardam',
   source: 'https://github.com/rgardam/rgardam/blob/main/blog/src/content',
 };
