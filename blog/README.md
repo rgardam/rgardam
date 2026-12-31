@@ -37,7 +37,7 @@ from another post.
 ## Everything else
 
 - Projects are in `src/lib/projects.ts`. The first three are on the front page.
-- For a photo on the front page and About, add a square one as `src/images/me.jpg`.
+- The photo on the front page and About is `src/images/me.jpg`. Keep it square.
 
 ## How it gets published
 
