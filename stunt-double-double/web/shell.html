@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stunt Double Double</title>
+<meta name="claude:search" content="Stunt Double Double, a playable pixel-art action puzzle game made in Godot. Guide a stuntman through a neon film-set city, swapping between a top-down camera for driving and a side-scrolling camera for jumping. Every failed take replays beside you as a clone. Retro 80s sunset look.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+html,body{margin:0;height:100%;background:#1d1433;color:#ffeed6;overflow:hidden;touch-action:none;font:700 16px/1.4 ui-monospace,Menlo,Consolas,monospace}
+canvas{display:block;outline:none;image-rendering:pixelated}
+#load{position:fixed;inset:0;display:grid;place-content:center;gap:14px;text-align:center;padding:24px;background:linear-gradient(#2a1a4f,#a33a78 55%,#ffa35f)}
+#load h1{margin:0;font-size:clamp(28px,7vw,52px);line-height:1.05;color:#ffd75e;text-shadow:4px 4px 0 #1d1433}
+#bar{height:16px;border:3px solid #1d1433;background:#46205f}
+#bar i{display:block;height:100%;width:0;background:#ffd75e}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0">This browser cannot show the game.</canvas>
+<div id="load"><h1>Stunt Double Double</h1><div id="bar"><i id="fill"></i></div><div id="msg" role="status">Growing Chets...</div></div>
+<script src="wasm_parts.js"></script>
+<script src="$GODOT_URL"></script>
+<script>
+{
+  const load = document.getElementById('load'), fill = document.getElementById('fill'), msg = document.getElementById('msg');
+  const fail = e => { msg.textContent = 'The game could not start: ' + (e && e.message || e); console.error(e); };
+  try {
+    const engine = new Engine($GODOT_CONFIG);
+    engine.startGame({ onProgress: (now, all) => { if (all > 0) fill.style.width = Math.min(100, now / all * 100) + '%'; } })
+      .then(() => { load.remove(); document.getElementById('canvas').focus(); }, fail);
+  } catch (e) { fail(e); }
+}
+</script>
+</body>
+</html>
