@@ -201,6 +201,20 @@ save(ps, "palm_side")
 ts = new(24, 24); d = ImageDraw.Draw(ts); d.polygon([(4,23),(10,12),(13,12),(19,23)], fill=INK); d.rounded_rectangle((3,3,17,14), 3, fill=INK); d.rounded_rectangle((4,4,16,13), 2, fill=rgb("f05a4a")); d.rectangle((15,5,20,11), fill=INK); d.rectangle((13,6,15,10), fill=YEL)
 save(ts, "turret_side")
 
+# ---------------------------------------------------------------- the Adjuster
+COAT, COAT2, HAT, PAPER = rgb("cdb58a"), rgb("a58c64"), rgb("35304a"), rgb("fff8e6")
+ad = new(96, 40); d = ImageDraw.Draw(ad)                    # side: stand, walk, walk, dizzy (24x24); top (16x16) below
+for fr in range(4):
+    B = lambda a,b,c,e,col: d.rectangle((fr*24+a,b,fr*24+c,e), fill=col)
+    s = {0:0,1:3,2:-2,3:0}[fr]
+    B(8-s,20,10-s,23,INK); B(12+s,20,15+s,23,INK)
+    d.polygon([(fr*24+7,9),(fr*24+15,9),(fr*24+17,21),(fr*24+5,21)], fill=COAT); B(5,19,17,21,COAT2); B(12,10,13,15,rgb("d8344a")); B(6,14,16,14,COAT2)
+    B(8,4,15,9,rgb("e8c3a4")); B(6,3,17,4,HAT); B(8,0,15,3,HAT); B(8,3,15,3,rgb("d8344a"))
+    if fr == 3: B(11,6,12,7,INK); B(14,6,15,7,INK); B(3,1,4,2,YEL); B(19,0,20,1,YEL)
+    else: B(13,6,14,7,INK); B(12,8,15,8,rgb("7a5a4a")); B(15,11,20,17,INK); B(16,12,19,16,PAPER); B(16,13,18,13,INK); B(16,15,18,15,INK)
+d.rounded_rectangle((4,25,11,38), 3, fill=INK); d.rounded_rectangle((5,26,10,37), 2, fill=COAT); d.rectangle((11,28,14,34), fill=PAPER); d.rounded_rectangle((3,24,12,39), 3, fill=INK); d.rounded_rectangle((4,25,11,38), 2, fill=COAT); d.rectangle((11,28,15,35), fill=PAPER); d.ellipse((2,26,13,37), fill=rgb("f0e2c0")); d.ellipse((3,27,12,36), fill=rgb("5d567c")); d.ellipse((4,28,11,35), fill=rgb("e8384f")); d.ellipse((5,29,10,34), fill=rgb("5d567c"))
+save(ad, "adjuster")
+
 # ---------------------------------------------------------------- title picture
 W, H = 480, 270; im = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(im)
 sky = ["2a1a4f","46205f","6f2a70","a33a78","d9527a","f77a6c","ffa35f","ffc870"]
