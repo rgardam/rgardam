@@ -1,7 +1,7 @@
 import { getCollection } from 'astro:content';
 
 export const SITE = {
-  title: 'Robert Gardam',
+  title: 'Rob Gardam',
   description:
     "CTO at Loomia, working on agentic flows and tools that help developers move faster. Updates on what I'm building, and tutorials.",
   github: 'https://github.com/rgardam',
