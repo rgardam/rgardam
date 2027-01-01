@@ -375,6 +375,21 @@ time {
 .about :is(.photo, .prose) {
   margin-top: 24px;
 }
+.prose .jobs {
+  list-style: none;
+  padding: 0;
+}
+.prose .jobs li {
+  margin: 0;
+  padding-block: 12px;
+  border-top: 1px solid var(--rule);
+}
+.jobs :is(strong, span) {
+  display: block;
+}
+.jobs span {
+  color: var(--soft);
+}
 
 /* a post, with what's on the page to its left when there is room */
 .post {

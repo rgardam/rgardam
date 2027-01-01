@@ -2,6 +2,14 @@
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import { link, SITE } from '../lib/site';
+
+const experience = [
+  { role: 'Co-founder and CTO', company: 'Loomia', years: '2026 to now' },
+  { role: 'Staff Engineer, Internal Developer Platform', company: 'ANZ', years: '2025 to now' },
+  { role: 'Engineering Manager', company: 'ANZ', years: '2021 to 2025' },
+  { role: 'Tech Lead, Platform Engineering', company: 'ANZ', years: '2021' },
+  { role: 'DevOps Consultant', company: 'Monitor Consulting', years: '2019 to 2021' },
+];
 ---
 
 <Base title="About" description="Who I am and what I work on.">
@@ -10,14 +18,34 @@ import { link, SITE } from '../lib/site';
     <Photo />
     <div class="prose">
       <p>
-        I’m Rob Gardam, CTO at Loomia. I’m a product and software engineer, and my focus is agentic
-        flows and tools that help developers move faster.
+        I’m Rob Gardam, co-founder and CTO of Loomia. I’m a product and software engineer, and my
+        focus is agentic flows and tools that help developers move faster.
+      </p>
+      <p>
+        I also work at ANZ, as a Staff Engineer on the internal developer platform. I joined the bank
+        in 2021, and I’ve led teams there as a tech lead and an engineering manager. My background is
+        in platform engineering and system administration. What I write here is my own view, not the
+        bank’s.
       </p>
       <p>
         I like chasing a problem down to its root cause and writing up what I found, from slow
         builds to Bluetooth audio that keeps dropping out on Linux.
       </p>
-      <p>I mostly work with TypeScript and Node.js, Docker, Terraform, AWS, Linux and shell scripting.</p>
+      <p>I mostly work with TypeScript and Node.js, Docker, Terraform, AWS, SQL, Linux and shell scripting.</p>
+
+      <h2>Experience</h2>
+      <ul class="jobs">
+        {
+          experience.map(({ role, company, years }) => (
+            <li>
+              <strong>{role}</strong>
+              <span>
+                {company} · {years}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
     </div>
     <p class="buttons">
       <a class="button main" href={link('projects/')}>See my projects</a>
