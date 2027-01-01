@@ -1,28 +1,38 @@
 ---
 title: I’m open-sourcing my build engine
-summary: AI agents write code faster than anyone can check it. My build engine plans, tests, reviews and merges their work, and only asks me what’s mine to answer.
+summary: AI agents write code faster than anyone can check it. My build engine is a software factory that plans, tests, reviews and merges their work, and asks me only what’s mine to answer.
 date: 2026-12-31
 topic: agents
 featured: true
 ---
 
-AI agents are good at writing code. They’re much worse at knowing when it’s
-wrong. An agent will tell you it’s done when its test can’t fail, when it fixed
-the wrong thing, or when another change has just broken it on `main`.
+Uber’s engineers work with AI agents every day, and Uber has
+[shown what that broke](https://eng.uber.com/slides/portcon/deck.html). There are 60%
+more pull requests per engineer, and the median one takes twice as long to land. At the
+Monday peak, the merge queue went from 10 minutes to 3.5 hours. In their words, “Queues
+built for human pace jam at agent pace.”
 
-So somebody plans the work, reads every line, runs the tests, merges in the right
-order and steps in whenever something gets stuck. With one agent, that’s a job.
-With several, everything waited for me.
+I’m not Uber, and I had the same jam. My queue was me. An agent will tell you it’s done
+when its test can’t fail, when it fixed the wrong thing, or when another change has just
+broken it on `main`. So somebody plans the work, reads every line, runs the tests, merges
+in the right order and steps in whenever something gets stuck. With one agent, that’s a
+job. With several, everything waited for me.
 
-A better agent doesn’t help with that. It writes faster, and the pile to check
-grows. What I needed was everything around the agent: something that checks the
-work, sends it back when it isn’t good enough, and knows when to ask a person.
+Uber’s answer is a **software factory**. Instead of sitting with an agent, you set up a
+line. Agents plan, build, check and review each change and hand it to the next step.
+People say what should be built and why, and look at the changes that carry a risk. It’s
+[how Uber works now](https://www.uber.com/us/en/blog/efficient-software-factory/): more
+than 70% of its pull requests are attributed to agents.
 
-That’s the [build engine](https://github.com/Loomia-AI/build-engine), and I’m
-making it open source through [Loomia](https://github.com/Loomia-AI). You write
-down what you want, and it takes that from an idea to a merged pull request. It
-runs on your own Linux machine, with your own Claude sign-in, against your own
-repositories.
+More agents don’t make a factory, though. They only make more to check. The hard part is
+what stands between them: something that tests each step, sends the work back when it
+isn’t good enough, clears the jams, and knows when to ask a person. Uber has whole teams
+building that.
+
+The [build engine](https://github.com/Loomia-AI/build-engine) is a software factory that
+fits on one Linux machine. It takes a piece of work from an idea to a merged pull
+request, with your own Claude sign-in, against your own repositories. I’m making it open
+source through [Loomia](https://github.com/Loomia-AI).
 
 If you only read two parts, make it the
 [staff engineer](#a-staff-engineer-you-talk-to-over-mcp) that you talk to over
@@ -105,8 +115,14 @@ judging are kept apart:
 - **Local CI** runs your GitHub workflow’s jobs on your own machine, apart from
   any that need Docker. Those wait for a person.
 
-Whatever fails goes back to the builder with a note that says why. After three rounds the engine
-stops and asks.
+Whatever fails goes back to the builder with a note that says why. After three
+rounds the engine stops and asks.
+
+That leaves a quieter problem. An agent that misreads the brief will also write tests
+that agree with its misreading. So the checks are settled in the plan, before the
+builder starts. For behaviour that no test can pin down, such as how a model answers a
+person, a project can add scenarios of its own. The planner, the builder and the
+reviewer never see what’s in them, so nobody can build to the test.
 
 ![One build as a timeline in Temporal: a build, a gate that fails, a second build, a gate that passes, a review, local CI, and then the merge.](../../images/build-engine/build.png "One build from the trial, as Temporal recorded it. The first gate fails, so there’s a second build. After that come the review, the turn to merge, local CI and the merge itself.")
 
@@ -121,12 +137,12 @@ one whose turn it is brings in the latest `main` first, and if that changed
 anything, all the judging runs again on the result. Only then does it open a
 pull request and squash it in, with the test and review reports attached.
 
-Merging is off when you first set it up. You turn it on once you’ve read what
-it built and you’re happy with it.
+The lights are on to begin with. Merging is off when you first set it up, and you turn
+it on once you’ve read what it built and you’re happy with it.
 
 ## A staff engineer you talk to over MCP
 
-Things still get stuck. A plan needs an answer, a build fails for the third time,
+Every factory line jams. A plan needs an answer, a build fails for the third time,
 a test on `main` turns red for no obvious reason. Somebody had to sit in front of
 the engine for that, and it was me.
 
@@ -183,9 +199,8 @@ sorted first:
 
 ## It improves itself
 
-Some of what I’ve described will turn out wrong, and only real work shows which
-part. So once a day the engine holds a retro on its own work, and the thing it
-tries to improve is itself.
+A factory that never changes makes the same mistakes, only faster. So once a day the
+engine holds a retro on its own work, and the thing it tries to improve is itself.
 
 ![The engine measures the last day’s runs, the retro finds what cost the most and proposes a change that names a number it should move. You or the staff engineer say yes or no, and the engine builds it. The next day it checks whether the number moved.](diagram:retro "The loop closes: each change to the engine is judged by the next retro.")
 
