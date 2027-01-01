@@ -1,6 +1,6 @@
 ---
 title: Fix Bluetooth audio that keeps dropping out on Linux
-summary: If your headphones cut out every few seconds and every log looks clean, check whether the Bluetooth link is going to sleep between packets.
+summary: Your headphones cut out every few seconds, and every log says all is well. I tried the usual fixes so you can skip to the one that worked.
 date: 2026-12-31
 topic: linux
 testedOn: Ubuntu 24.04, PipeWire 1.0.5, BlueZ 5.72, MacBook Pro 11,3, AirPods Pro 1
@@ -10,10 +10,32 @@ My AirPods dropped out every few seconds on Ubuntu, and nothing on the machine
 admitted to it. PipeWire counted no errors, the kernel log was quiet, and a
 Bluetooth trace showed every packet delivered.
 
+## Why I had to solve this
+
+When nothing reports an error, all you can do is guess, and Linux audio gives you a
+lot to guess at: the codec, the buffer, the CPU, real-time priority, Wi-Fi, the
+headset profile. Each one sounds right, each has its own config file, and each can
+make the logs look better while the sound still cuts out. I went through all of
+them.
+
 The cause was **sniff mode**, a Bluetooth power-saving feature. The laptop was
 letting the link doze between audio packets, and waking it took long enough
 that the AirPods ran out of audio to play. The data did arrive, only too late,
 so neither end reported a problem.
+
+## What you don’t have to decide
+
+| Should you… | My answer |
+| --- | --- |
+| Change the codec? | No. I went from AAC to SBC-XQ to plain SBC. That cleared some errors from the log, which were a [separate BlueZ bug](https://github.com/bluez/bluez/issues/1093), and the dropouts stayed. |
+| Make the buffer bigger? | No. Going from 42 ms to 85 ms made no difference I could hear. |
+| Set the CPU to `performance`, or raise PipeWire’s priority? | No. Neither stopped it. |
+| Turn Wi-Fi off? | No. It dropped out just as often without it. |
+| Turn the headset (HFP) profile off? | No. It only made the log quieter. |
+| Turn sniff mode off? | **Yes.** It costs a little headphone battery while they’re connected and silent. |
+| Do it for one pair of headphones or all of them? | All. Set it on the controller, and every new connection gets it. |
+
+That leaves one check and one setting.
 
 ## Check that this is your problem
 
@@ -92,22 +114,6 @@ sudo hcitool lp AA:BB:CC:DD:EE:FF
 
 Both should now show nothing after the colon.
 
-The cost is a little more battery drain on the headphones while they are
-connected and silent.
-
-## What didn't fix it
-
-I tried these first. Some of them cleaned up the logs, but none of them stopped
-the dropouts:
-
-- Switching codec from AAC to SBC-XQ to plain SBC. This did clear up some
-  errors in the log, which turned out to be a
-  [separate BlueZ bug](https://github.com/bluez/bluez/issues/1093).
-- Doubling the audio buffer from 42 ms to 85 ms.
-- Setting the CPU governor to `performance`.
-- Raising PipeWire's real-time priority.
-- Turning Wi-Fi off, to rule out interference.
-- Turning off the headset (HFP) profile.
-
-My full notes, the other settings I kept and an install script are in
+If both are empty and the sound still cuts out, your problem is a different one. My
+full notes, the other settings I kept and an install script are in
 [airpods-linux-audio-fix](https://github.com/rgardam/airpods-linux-audio-fix).

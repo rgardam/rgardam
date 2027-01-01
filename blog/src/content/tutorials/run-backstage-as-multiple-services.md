@@ -1,20 +1,46 @@
 ---
 title: Run Backstage as multiple services
-summary: Take search out of a single Backstage backend and give it a service of its own, with one gateway in front and no shared secrets.
+summary: With one Backstage backend, every team waits on the same release. Here’s how to split it, with the hard choices already made.
 date: 2026-12-31
 topic: platforms
 featured: true
 testedOn: Backstage 1.58 (a new app), Node 24, Postgres 16, nginx 1.24
 ---
 
-A new Backstage app gives you one backend with every plugin in it. That's a
-good place to start. Later on, a one-line change to search redeploys the
-catalog, sign-in and everything else, and a second copy of search means a
-second copy of them all.
+[Backstage](https://backstage.io) is meant to speed up every team you have. Run it
+as one big backend and it ends up slowing them all down together:
 
-Backstage's backend is only a list of plugins, though, so you can cut the list
-in two. This tutorial moves search into a backend of its own. The same steps
-work for most other plugins, and at the end I'll show how far I've taken it.
+- A one-line change to search redeploys the catalog, sign-in and everything else.
+- Every plugin ships in the same release, so every team waits on it.
+- More capacity for one plugin means more copies of all of them.
+- One catalog, in one database, holds everybody’s services.
+
+## Why I had to solve this
+
+A Backstage backend is only a list of plugins, so cutting the list in two is easy.
+What comes after that isn’t. The parts have to find each other and trust each
+other, and nobody using Backstage should notice. Backstage lets you
+do all of it, but how is up to you, and some of the ways it goes wrong don’t look
+like errors.
+
+Every team that outgrows one backend would have to work that out again. I’ve worked
+it out once, in
+[multi-deployment-backstage](https://github.com/rgardam/multi-deployment-backstage),
+and this post gives you the answers and the steps.
+
+## What you don’t have to decide
+
+| The question | My answer, and why |
+| --- | --- |
+| What do you move first? | Search. It only reads from other plugins, so if it breaks, you lose search and nothing else. |
+| Where do you cut after that? | Where the load differs. The catalog is read all the time, the scaffolder works in bursts and TechDocs needs Python. Sign-in and the small plugins stay together. |
+| Who knows what runs where? | Only the gateway. Move a plugin, and you change one route instead of every backend. |
+| How do the backends trust each other? | With the signed tokens that Backstage already has. There’s no shared secret to copy or rotate. |
+| Do you need more databases? | No. Each plugin already gets its own on the same server. |
+| How do you split the catalog? | By who owns the data, with a small router in front. Do it last, if you need it at all. |
+
+First you’ll move search into a backend of its own. The same steps work for most
+other plugins. After that comes the harder part, the catalog.
 
 ![The browser talks to a gateway. The gateway sends /api/search/ to a search backend and everything else to the main backend. Search asks for the catalog through the gateway too.](diagram:backstage-split "Everything goes through one gateway, including what the backends ask each other.")
 
@@ -94,7 +120,8 @@ yarn install
 
 ## Put a gateway in front
 
-The browser should still see one address. Save this as `gateway.conf`:
+Nobody using Backstage should notice the split, so the browser should still see one
+address. Save this as `gateway.conf`:
 
 ```nginx
 events {}
@@ -118,12 +145,13 @@ http {
 ```
 
 Search goes to port 7008, and everything else goes to the main backend on
-7007. This file is now the only place that knows which plugin runs where.
+7007. This file is now the only place that knows which plugin runs
+where, and that’s what keeps the next split small.
 
 ## Tell the backends where to find each other
 
-This is the step that makes it work. By default, a backend expects every
-plugin to be in the same process. Search reads the catalog to build its index,
+This is the step that’s easy to miss. By default, a backend expects every plugin to
+be in the same process. Search reads the catalog to build its index,
 so on its own it asks itself for the catalog and fails:
 
 ```text
@@ -246,18 +274,21 @@ upstream search {
 ```
 
 Change the search location to `proxy_pass http://search;` and restart nginx.
-When I sent 20 searches, each copy answered 10. Both use the same database,
-and Backstage's scheduler takes a lock there, so only one of them builds the
-index.
+When I sent 20 searches, each copy answered 10. You don’t have to choose which copy
+builds the index either. Both use the same database, and Backstage’s scheduler takes
+a lock there, so only one of them does.
 
-## What to know before you split more
+## Settle these before you split more
+
+Search is the easy one. These are the things that caught me out, or would have, with
+the other plugins:
 
 - **Events stop at the process.** If your plugins send each other events, add
   the events backend to one service, and set `events.useEventBus: always`
   everywhere. The default gives up for good when the event service isn't up
   yet.
 - **Database connections add up.** Every plugin in every copy keeps its own
-  pool. Cap the pools, or put PgBouncer in between.
+  pool. I cap each pool at five connections and add copies instead.
 - **TechDocs writes to its local disk by default.** Build the docs in CI and
   keep them in object storage before you run a second copy.
 - **The gateway is now in every call.** Run more than one of it in production.
@@ -266,21 +297,45 @@ If one backend builds quickly and copes with the load, keep it. Splitting pays
 off when plugins change at different speeds, or when one needs far more
 capacity than the rest.
 
-## How far this goes
+## Then split the catalog
 
 My own setup has six backends: core, catalog, scaffolder, search, TechDocs and
-a scorecards plugin I wrote. Each one has its own image, so a change to search
-releases search and nothing else.
+a scorecards plugin I wrote. Each one has its own image, so a code change rebuilds
+only the images that contain it, in about 3 seconds each.
 
-The catalog was the hard one, because I wanted to split its data as well. It
-runs as three copies of one image, and each copy owns a part of the catalog. A
-small router works out which parts could hold the answer, asks only those, and
-merges what comes back.
+The catalog was the hard one, because it’s the part that grows. More copies help with
+reading, but every copy still works on the same database, with every team’s services
+in it. So I split the data as well: people and teams in one part, one team’s
+namespace in another, and everything else in a third. Each part is the same image
+with its own settings and its own database.
 
 ![The gateway sends /api/catalog/ to a catalog router, which asks up to three catalogs: people, payments and everything else.](diagram:backstage-catalog "Three catalogs that still look like one.")
 
-All of it is in
-[multi-deployment-backstage](https://github.com/rgardam/multi-deployment-backstage),
-with the Dockerfiles, the full gateway and
+I ruled out the simpler options first:
+
+- **Let nginx pick the part.** It can, if the request names one. But most requests
+  carry a filter such as `kind=component`, and nginx doesn’t understand those, and
+  it can’t merge two answers into one unless you script it. That logic is much easier
+  to test as ordinary code.
+- **Split by kind only**, with components here and APIs there. Nearly every request
+  would go to one place, but kinds don’t match who owns what, and most links between
+  entities would cross from one part to another.
+- **Keep a full copy for reading.** That puts all the data back in one place, which is
+  what I was trying to get away from.
+
+So there’s a small router. It reads each request, works out which parts could hold the
+answer, asks only those, and merges and sorts what comes back. Search, TechDocs and
+the scaffolder run on top of it unchanged.
+
+It has one real cost. An entity doesn’t show links that were declared in another part.
+A service still shows the team that owns it, and the team’s page still counts what it
+owns, but the team’s relations graph leaves that service out.
+
+## Use it
+
+If you have a Backstage already, take the steps above, one plugin at a time. To see
+all of it running first, clone
+[multi-deployment-backstage](https://github.com/rgardam/multi-deployment-backstage)
+and run `task build` and `task up`. The Dockerfiles, the full gateway and the router
+are in there, with
 [a guide to each piece](https://github.com/rgardam/multi-deployment-backstage/blob/main/docs/GUIDE.md).
-`task build` and `task up` start the whole thing on your machine.

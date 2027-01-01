@@ -22,6 +22,15 @@ Then commit and push. You can also write one in the browser: open the folder
 on GitHub, choose **Add file**, and copy the few lines between the `---` marks
 from another post.
 
+Every post has the same start, and `npm run new` sets it up:
+
+1. **The problem**, the way a reader would feel it.
+2. **Why I had to solve this.** It should be obvious by the end.
+3. **What you don't have to decide.** A table with each decision I've already made, and why.
+
+The technical part comes after that. Start each section with the problem it solves, and cut what
+doesn't help the reader skip a decision.
+
 - `draft: true` keeps a post off the site. It still shows in `npm run dev`, and
   anyone can read it in this repository, because the repository is public.
 - Put images in `src/images/` and link them as `![What it shows](../../images/image.png "Caption")`.
