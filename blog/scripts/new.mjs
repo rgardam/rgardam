@@ -32,15 +32,7 @@ summary: One sentence for the lists.
 topic: agents # or platforms, linux
 ---
 
-What goes wrong without this? Say it the way a reader would feel it.
-
-## Why I had to solve this
-
-## What you don’t have to decide
-
-| The question | My answer, and why |
-| --- | --- |
-|  |  |
+What are you working on?
 `,
   },
   tutorial: {
@@ -54,15 +46,7 @@ testedOn: Which versions you ran this on
 draft: true # delete this line to publish
 ---
 
-What goes wrong without this? Say it the way a reader would feel it.
-
-## Why I had to solve this
-
-## What you don’t have to decide
-
-| The question | My answer, and why |
-| --- | --- |
-|  |  |
+What problem does this solve, and for whom?
 
 ## Before you start
 

@@ -1,0 +1,14 @@
+{
+  "name": "rgardam",
+  "owner": {
+    "name": "Rob Gardam"
+  },
+  "description": "Rob Gardam's Claude Code plugins",
+  "plugins": [
+    {
+      "name": "rob-blog",
+      "source": "./plugins/rob-blog",
+      "description": "Writes and edits blog posts the way Rob does: the reader feels why the problem had to be solved, and gets the decisions ready-made."
+    }
+  ]
+}

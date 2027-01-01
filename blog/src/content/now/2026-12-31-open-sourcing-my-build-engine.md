@@ -1,6 +1,6 @@
 ---
 title: I’m open-sourcing my build engine
-summary: AI agents write code faster than anyone can check it. This engine plans, tests, reviews and merges their work, so you don’t have to work out how.
+summary: AI agents write code faster than anyone can check it. My build engine plans, tests, reviews and merges their work, and only asks me what’s mine to answer.
 date: 2026-12-31
 topic: agents
 featured: true
@@ -10,39 +10,24 @@ AI agents are good at writing code. They’re much worse at knowing when it’s
 wrong. An agent will tell you it’s done when its test can’t fail, when it fixed
 the wrong thing, or when another change has just broken it on `main`.
 
-So you plan the work, read every line, run the tests, merge in the right order
-and step in whenever something gets stuck. With one agent, that’s a job. With
-several, you’re what everything waits for.
+So somebody plans the work, reads every line, runs the tests, merges in the right
+order and steps in whenever something gets stuck. With one agent, that’s a job.
+With several, everything waited for me.
 
-## Why I had to solve this
+A better agent doesn’t help with that. It writes faster, and the pile to check
+grows. What I needed was everything around the agent: something that checks the
+work, sends it back when it isn’t good enough, and knows when to ask a person.
 
-I wanted to hand over a piece of work and get back a merged change that I could
-trust, without sitting next to it.
+That’s the [build engine](https://github.com/Loomia-AI/build-engine), and I’m
+making it open source through [Loomia](https://github.com/Loomia-AI). You write
+down what you want, and it takes that from an idea to a merged pull request. It
+runs on your own Linux machine, with your own Claude sign-in, against your own
+repositories.
 
-A better agent doesn’t get you there. It writes faster, and the pile to check
-grows. What’s missing is everything around the agent: who checks the work, what
-they check it against, what happens when it fails, and when to ask a person.
-
-I’ve answered those questions once, in code. I’m open-sourcing the result as the
-[build engine](https://github.com/Loomia-AI/build-engine), through
-[Loomia](https://github.com/Loomia-AI). You write down what you want, and it
-takes that from an idea to a merged pull request. It runs on your own Linux
-machine, with your own Claude sign-in, against your own repositories.
-
-## What you don’t have to decide
-
-| If you built this yourself | What the engine does |
-| --- | --- |
-| When is a change done? | When checks that were able to fail have passed. The agent’s word doesn’t count. |
-| Who reviews an agent’s code? | A new session that never saw the build, so nothing marks its own homework. |
-| Where does that code run? | In a sandbox that can’t see your keys, your home folder or your GitHub login. |
-| How often may it retry? | Three rounds. Then it stops and asks, instead of spending more on the same problem. |
-| What if two good changes break each other? | They merge one at a time, and each is tested again on the latest `main`. |
-| How many run at once? | One, until you raise it. It holds back when memory or your Claude limit runs low. |
-| Which questions are worth your time? | Money, accounts and what people see. The rest gets settled without you. |
-| What if the machine restarts? | Nothing is lost. Each step is on record, and the work carries on. |
-
-The rest of this post is how each of those works, and why I chose it.
+If you only read two parts, make it the
+[staff engineer](#a-staff-engineer-you-talk-to-over-mcp) that you talk to over
+MCP, and the [daily retro](#it-improves-itself), where the engine proposes changes
+to itself and then checks whether they helped.
 
 ## The whole thing on one page
 
@@ -78,8 +63,9 @@ the next high water after `hour`, and `node src/cli.js next <hour>` prints it.
 Each “Done when” line becomes a check. Most are commands that the engine runs
 itself. A line that only a person can judge waits for a person.
 
-You don’t pick what runs next either. The dispatcher starts the most urgent item
-that’s ready.
+The dispatcher starts the most urgent item that’s ready. It runs one at a time until
+you raise that, and holds back when the machine is short of memory or you’re close to
+your Claude usage limit.
 
 ![The dashboard’s Graph page: a decision about deleted notes blocks the item Undo a deleted note, and Export a folder as one file blocks Export every folder at once.](../../images/build-engine/graph.png "The dashboard shows what waits on what. All the screenshots here come from the engine’s trial mode: the workflows are real, but the items and words are made up, and no model was called.")
 
@@ -108,7 +94,7 @@ the ones that touch things like sign-in or the database.
 
 ![The builder makes a change, the gate runs your checks, a reviewer reads it and local CI runs the project’s tests, then it merges. Anything that fails goes back to the builder. After three rounds it is held for a person.](diagram:build "Every step judges the same commit.")
 
-An agent that checks its own work will find that it did well. So building and
+An agent that checks its own work tends to find that it did well, so building and
 judging are kept apart:
 
 - **The builder** works in a checkout of its own.
@@ -135,15 +121,14 @@ one whose turn it is brings in the latest `main` first, and if that changed
 anything, all the judging runs again on the result. Only then does it open a
 pull request and squash it in, with the test and review reports attached.
 
-You shouldn’t have to trust any of this on day one. Merging is off when you first
-set it up, and you turn it on once you’ve read what it built and you’re happy
-with it.
+Merging is off when you first set it up. You turn it on once you’ve read what
+it built and you’re happy with it.
 
 ## A staff engineer you talk to over MCP
 
 Things still get stuck. A plan needs an answer, a build fails for the third time,
 a test on `main` turns red for no obvious reason. Somebody had to sit in front of
-the engine for that, which was the very thing I was trying to get away from.
+the engine for that, and it was me.
 
 So there’s a staff engineer inside: an agent that looks at what’s stuck every
 couple of minutes, reads the code and the logs, and gets it going.
@@ -171,9 +156,8 @@ else moves.
 It can rule on a question, split an item, file a new one, change what goes first
 or, if your project has one, try something out on a throwaway machine. It can’t
 answer a question that’s yours, release something that you put on hold, or tick off
-a check that it hasn’t seen work. Those limits are in code, not in its prompt, so
-you don’t have to wonder how far it might go. It’s optional, and
-`npm run staff -- start` starts it.
+a check that it hasn’t seen work. Those limits are in code, not in its prompt. It’s
+optional, and `npm run staff -- start` starts it.
 
 ![The dashboard’s Staff page: two things the staff engineer did, a message that it answered and a plan’s split that it accepted, each with a sentence that says why.](../../images/build-engine/staff.png "Everything it does, and why, is on the dashboard.")
 
@@ -199,9 +183,9 @@ sorted first:
 
 ## It improves itself
 
-Some of these decisions will turn out wrong, and only real work shows which. You
-shouldn’t have to find them and tune them by hand. So once a day the engine holds a
-retro on its own work, and the thing it tries to improve is itself.
+Some of what I’ve described will turn out wrong, and only real work shows which
+part. So once a day the engine holds a retro on its own work, and the thing it
+tries to improve is itself.
 
 ![The engine measures the last day’s runs, the retro finds what cost the most and proposes a change that names a number it should move. You or the staff engineer say yes or no, and the engine builds it. The next day it checks whether the number moved.](diagram:retro "The loop closes: each change to the engine is judged by the next retro.")
 
@@ -234,7 +218,7 @@ in progress is replayed against it. If anything fails, the old version stays.
 
 ## Try it
 
-You bring the work, and the decisions are already made. You need a Linux machine that stays on, with 8 GB of memory free, and a Claude
+You need a Linux machine that stays on, with 8 GB of memory free, and a Claude
 sign-in. It’s most at home with JavaScript and TypeScript.
 
 The setup guide is written for an agent, so the quickest way is to open Claude

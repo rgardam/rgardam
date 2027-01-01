@@ -1,0 +1,10 @@
+{
+  "name": "rob-blog",
+  "version": "1.0.0",
+  "description": "Writes and edits blog posts the way Rob does: the reader feels why the problem had to be solved, and gets the decisions ready-made.",
+  "author": {
+    "name": "Rob Gardam",
+    "url": "https://github.com/rgardam"
+  },
+  "repository": "https://github.com/rgardam/rgardam"
+}
