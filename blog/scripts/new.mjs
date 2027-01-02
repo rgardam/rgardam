@@ -29,7 +29,7 @@ const posts = {
 title: ${JSON.stringify(title)}
 date: ${today}
 summary: One sentence for the lists.
-topic: agents # or platforms, linux
+topic: agents # or platforms, linux, hardware
 ---
 
 What are you working on?
@@ -41,7 +41,7 @@ What are you working on?
 title: ${JSON.stringify(title)}
 summary: One sentence on what the reader ends up with.
 date: ${today}
-topic: agents # or platforms, linux
+topic: agents # or platforms, linux, hardware
 testedOn: Which versions you ran this on
 draft: true # delete this line to publish
 ---

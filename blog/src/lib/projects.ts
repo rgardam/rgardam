@@ -13,6 +13,12 @@ export const projects = [
     post: 'run-backstage-as-multiple-services',
   },
   {
+    name: 'PiFire',
+    repo: 'rgardam/PiFire',
+    text: 'My fork of the open source smoker controller. It reads the Inkbird INT-14-BW wireless thermometer, which has no public documentation.',
+    post: '2026-04-20-claude-reverse-engineered-my-meat-thermometer',
+  },
+  {
     name: 'AirPods on Linux',
     repo: 'rgardam/airpods-linux-audio-fix',
     text: 'Stops AirPods and other Bluetooth headphones dropping out on Ubuntu. Found by Claude, on my 2013 MacBook Pro.',

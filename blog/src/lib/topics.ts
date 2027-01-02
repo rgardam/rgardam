@@ -12,5 +12,9 @@ export const TOPICS = {
     name: 'Linux',
     text: 'Bringing a 12-year-old MacBook Pro back to life, with Claude on the drivers',
   },
+  hardware: {
+    name: 'Hardware',
+    text: 'Getting devices to talk when nobody wrote down how, starting with a meat thermometer',
+  },
 };
 export type Topic = keyof typeof TOPICS;
