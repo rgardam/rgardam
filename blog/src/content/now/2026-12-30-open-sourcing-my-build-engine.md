@@ -2,6 +2,7 @@
 title: I’m open-sourcing my build engine
 summary: AI agents write code faster than anyone can check it. My build engine is a software factory that plans, tests, reviews and merges their work, and asks me only what’s mine to answer.
 date: 2026-12-30
+updated: 2027-01-02
 topic: agents
 featured: true
 ---
@@ -77,7 +78,32 @@ The dispatcher starts the most urgent item that’s ready. It runs one at a time
 you raise that, and holds back when the machine is short of memory or you’re close to
 your Claude usage limit.
 
-![The dashboard’s Graph page: a decision about deleted notes blocks the item Undo a deleted note, and Export a folder as one file blocks Export every folder at once.](../../images/build-engine/graph.png "The dashboard shows what waits on what. All the screenshots here come from the engine’s trial mode: the workflows are real, but the items and words are made up, and no model was called.")
+## Ten good changes aren’t a feature
+
+For a while, a brief was all an agent got. It knew its own change and the code, and
+nothing about what the change was for or what was being built next to it. The
+dispatcher was no better. It went by priority and age, so it could start a bit of
+everything and finish nothing that anyone could use.
+
+So the work now has three levels:
+
+- a **feature** is something a person can do once it’s done, such as “You can find any
+  note”;
+- an **epic** is a body of work inside a feature that takes several changes;
+- an **issue** is one change that can be merged by itself.
+
+Only issues get built, and the levels above them steer how:
+
+- **The agents** see what the feature and the epic are for, with a line for each
+  change beside theirs: what’s being built, what’s next, and what’s already merged,
+  with the files it touched. That part is at most 6 KB, and it’s background only. It never
+  widens what a change may touch.
+- **The dispatcher** finishes what it started. Between two items of the same priority,
+  the one whose epic is under way goes first, and then the one whose feature is.
+- **Decisions** travel down. Answer a question for a feature once, and the answer
+  reaches every open item below it.
+
+![The dashboard’s Graph page with one feature open: Your notes are yours to take with you. Inside it, the epic Export holds two issues, and Export a folder as one file has to be merged before Export every folder at once.](../../images/build-engine/graph.png "Open a feature to see its epics, and an epic to see what waits on what. All the screenshots here come from the engine’s trial mode: the workflows are real, but the items and words are made up, and no model was called.")
 
 ## Planning
 
@@ -92,9 +118,10 @@ It answers with a list of files and one check for each “Done when” line.
 
 Then plain code tries to knock the plan down. Is every file in scope? Does it
 exist? Can each check fail at all? A `grep` that already passes today proves
-nothing, so it’s refused. So is a `node --test` name filter that doesn’t say what
-it expects to see, because it passes even when it matches no test. Work that’s too
-big for one go gets split into two to five smaller items.
+nothing, so it’s refused. So is a `node --test` name filter that only counts passes,
+because Node reports a pass for the file even when the filter matched no test. The check
+has to look for the title of the test itself. Work that’s too big for one go gets split
+into two to five smaller items.
 
 Having a second model read every plan would be slow and mostly wasted. It only
 reads the ones where a mistake would spread: the hard ones, the large ones, and
@@ -175,11 +202,17 @@ answer a question that’s yours, release something that you put on hold, or tic
 a check that it hasn’t seen work. Those limits are in code, not in its prompt. It’s
 optional, and `npm run staff -- start` starts it.
 
+When nothing is stuck, it tidies up. Once a day it puts loose items under the feature
+they belong to, and looks at the features and epics whose work has all been merged. If one
+is complete, it closes it and says what you can do now. If something’s missing, it files
+that. Whatever a person has put somewhere stays there until somebody asks.
+
 ![The dashboard’s Staff page: two things the staff engineer did, a message that it answered and a plan’s split that it accepted, each with a sentence that says why.](../../images/build-engine/staff.png "Everything it does, and why, is on the dashboard.")
 
 The same MCP server is how work gets in. Anyone you give a key can suggest a
-change from their own Claude Code or Codex, and it waits until the staff engineer
-or you have read it.
+change from their own Claude Code or Codex. Their agent reads the tree of features first
+and says where the change belongs, and it waits until the staff engineer or you have
+read it.
 
 ## Only some questions reach you
 
@@ -206,8 +239,11 @@ engine holds a retro on its own work, and the thing it tries to improve is itsel
 
 First, code measures the day: what got merged, how long it took, what was sent
 back and by which step, what waited for what, and how often someone had to step
-in. Then one agent reads those numbers and the engine’s own source, and looks
+in. It counts by feature too, because a busy day can hide the one thing that hasn’t
+moved. Then one agent reads those numbers and the engine’s own source, and looks
 for the cause of whatever cost the most.
+
+![The top of the dashboard’s Retro page: eight changes merged, up from five. By feature, You can find any note came furthest with five merged, and Your notes are yours to take with you stands still with four open and none merged.](../../images/build-engine/retro-day.png "A made-up day. Eight changes merged looks good, until you see that one feature got none of them.")
 
 It can propose three changes at most, and none is a fine answer. Each proposal
 has to name the number that should move, and by how much. **The next retro looks
@@ -222,7 +258,7 @@ prefer, in this order:
 3. write a better rule for the plan or the brief;
 4. only then, add a sentence to a prompt, “because prompts only grow”.
 
-![The dashboard’s Retro page: eight changes merged, up from five. The last change helped: the full test run sent back one change, down from six. A new proposal asks for a number when a brief says fast or small.](../../images/build-engine/retro.png "A made-up day: yesterday’s change is graded first, then what slowed things down, then what to change next.")
+![Further down the Retro page. The last change helped: the full test run sent back one change, down from six. A new proposal asks for a number when a brief says fast or small.](../../images/build-engine/retro.png "The same day, further down: yesterday’s change is graded first, then what slowed things down, then what to change next.")
 
 A proposal is only a proposal. It’s filed as a decision, and somebody has to say
 yes. If it would weaken a test, a review or a safety rule, that somebody is you.
@@ -230,6 +266,12 @@ yes. If it would weaken a test, a review or a safety rule, that somebody is you.
 Give the engine its own repository to work in, and it builds what you accepted
 like any other change: a plan, a build, a gate, a review. Before the new version takes over, its tests run and every run
 in progress is replayed against it. If anything fails, the old version stays.
+
+That’s how it gets built now. As of 2 January, the engine had built 14 of its last 15
+merged changes itself, features and epics included. One of them came straight out of its
+own retros: the plan checks were sending back good plans over their wording, and letting
+through a `node --test` filter that proved nothing. Another was a repair to the retro,
+whose agent wasn’t starting.
 
 ## Try it
 
