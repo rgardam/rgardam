@@ -10,7 +10,7 @@ export const TOPICS = {
   },
   linux: {
     name: 'Linux',
-    text: 'Chasing hardware and audio problems down to their root cause',
+    text: 'Bringing a 12-year-old MacBook Pro back to life, with Claude on the drivers',
   },
 };
 export type Topic = keyof typeof TOPICS;

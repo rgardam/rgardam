@@ -5,8 +5,9 @@ date: 2027-01-01
 topic: linux
 ---
 
-I have a 12-year-old MacBook Pro, and by any sensible measure it was finished. The
-battery was crap. The last macOS that Apple supports on it is Big Sur, from 2020.
+I bought a 15-inch MacBook Pro in 2013, back when they had Intel chips inside. Twelve years
+on, by any sensible measure, it was finished. The battery was crap. The last macOS that Apple
+supports on it is Big Sur, from 2020.
 
 Neither of those has to be the end. You can buy a new battery, and you can run Linux.
 What finishes off a laptop like this is usually something smaller, and mine had that
@@ -87,12 +88,13 @@ sudo apt install broadcom-sta-dkms
 
 You want version `6.30.223.271-23ubuntu1.2` or later. Use your phone over USB to get online
 for this. If your system still ships an older one, the patches and a script that applies them
-are in [mbp2013-ubuntu-broadcom](https://github.com/rgardam/mbp2013-ubuntu-broadcom). If your
-Bluetooth headphones then cut out every few seconds, that’s
-[a different fix](/blog/fix-bluetooth-audio-dropouts-linux/).
+are in [mbp2013-ubuntu-broadcom](https://github.com/rgardam/mbp2013-ubuntu-broadcom).
 
 Do the battery once the Wi-Fi works. Until then you don’t know that you’re keeping the laptop.
 
 Claude can’t fit a battery, so that part was mine. Everything else that stood between this Mac and
 a few more years was a few lines of code that were never worth anyone’s time. Now they’re a
 morning’s work, and there are a lot of drawers out there.
+
+Then I tried my AirPods with it, and that’s
+[the next story](/blog/fix-bluetooth-audio-dropouts-linux/).

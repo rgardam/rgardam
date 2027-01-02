@@ -15,13 +15,13 @@ export const projects = [
   {
     name: 'AirPods on Linux',
     repo: 'rgardam/airpods-linux-audio-fix',
-    text: 'A fix for AirPods and other Bluetooth audio dropping out on Ubuntu with PipeWire and BlueZ.',
+    text: 'Stops AirPods and other Bluetooth headphones dropping out on Ubuntu. Found by Claude, on my 2013 MacBook Pro.',
     post: 'fix-bluetooth-audio-dropouts-linux',
   },
   {
     name: 'MacBook Pro 2013 on Ubuntu',
     repo: 'rgardam/mbp2013-ubuntu-broadcom',
-    text: 'Fixes for the Broadcom wireless drivers on a 2013 MacBook Pro running Ubuntu.',
+    text: 'Claude’s fixes for the Wi-Fi driver that my 2013 MacBook Pro needs on Ubuntu.',
     post: '2027-01-01-claude-revived-my-old-macbook',
   },
   {
