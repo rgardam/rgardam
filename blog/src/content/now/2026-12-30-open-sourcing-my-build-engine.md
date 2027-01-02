@@ -1,7 +1,7 @@
 ---
 title: I’m open-sourcing my build engine
 summary: AI agents write code faster than anyone can check it. My build engine is a software factory that plans, tests, reviews and merges their work, and asks me only what’s mine to answer.
-date: 2026-12-31
+date: 2026-12-30
 topic: agents
 featured: true
 ---

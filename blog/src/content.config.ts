@@ -17,6 +17,7 @@ const now = defineCollection({
     date: z.coerce.date(),
     topic,
     featured,
+    updated: z.coerce.date().optional(),
     draft: z.boolean().default(false),
   }),
 });

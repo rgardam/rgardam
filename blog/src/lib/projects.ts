@@ -4,7 +4,7 @@ export const projects = [
     name: 'Build engine',
     repo: 'Loomia-AI/build-engine',
     text: 'A software factory that takes a piece of work from an idea to a merged change. AI agents plan, build and review it, and tests decide what gets in.',
-    post: '2026-12-31-open-sourcing-my-build-engine',
+    post: '2026-12-30-open-sourcing-my-build-engine',
   },
   {
     name: 'Multi-deployment Backstage',
@@ -22,7 +22,7 @@ export const projects = [
     name: 'MacBook Pro 2013 on Ubuntu',
     repo: 'rgardam/mbp2013-ubuntu-broadcom',
     text: 'Claude’s fixes for the Wi-Fi driver that my 2013 MacBook Pro needs on Ubuntu.',
-    post: '2027-01-01-claude-revived-my-old-macbook',
+    post: '2026-04-14-claude-revived-my-old-macbook',
   },
   {
     name: 'AWS Swarmer',

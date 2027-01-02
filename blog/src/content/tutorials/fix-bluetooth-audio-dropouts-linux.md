@@ -1,12 +1,12 @@
 ---
 title: Claude got my AirPods working on a 12-year-old MacBook
 summary: They dropped out every few seconds, and every log said all was well. Claude read the logs, I did the listening, and the Bluetooth link turned out to be falling asleep.
-date: 2027-01-02
+date: 2026-04-22
 topic: linux
 testedOn: 15-inch MacBook Pro from 2013 (11,3), Ubuntu 24.04, PipeWire 1.0.5, BlueZ 5.72, AirPods Pro 1
 ---
 
-A week after [Claude fixed the Wi-Fi](/blog/2027-01-01-claude-revived-my-old-macbook/) on
+A week after [Claude fixed the Wi-Fi](/blog/2026-04-14-claude-revived-my-old-macbook/) on
 my old MacBook Pro, it was the AirPods’ turn. They connected, they played, and every few
 seconds they cut out.
 

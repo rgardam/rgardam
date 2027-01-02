@@ -34,7 +34,8 @@ The [rob-blog](../plugins/rob-blog) plugin for Claude Code knows how I want post
 - `featured: true` puts a post under "Start here" on the front page.
 - Give an update a `summary:` for the lists. If it's longer than about a minute's read, the Now page shows that and a
   link, not the whole text.
-- Set `updated: 2027-01-15` on a tutorial when you revise it.
+- `date:` is when the work was done, going by its repository. Set `updated: 2027-01-15` when a post later
+  changes, or relies on something newer.
 
 ## Everything else
 

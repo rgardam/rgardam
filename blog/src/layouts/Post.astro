@@ -9,8 +9,8 @@ interface Props {
   headings: MarkdownHeading[];
 }
 const { post, headings } = Astro.props;
-const { title, date, summary, topic } = post.data;
-const { updated, testedOn } = post.collection === 'tutorials' ? post.data : {};
+const { title, date, updated, summary, topic } = post.data;
+const testedOn = post.collection === 'tutorials' ? post.data.testedOn : undefined;
 const source = `${SITE.source}/${post.collection}/${post.id}.md`;
 ---
 

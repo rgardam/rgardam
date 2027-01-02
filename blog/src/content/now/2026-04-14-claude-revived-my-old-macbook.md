@@ -1,7 +1,8 @@
 ---
 title: Claude brought my 12-year-old MacBook Pro back to life
 summary: It had a worn-out battery and a Wi-Fi card that nobody supports any more. I replaced the battery, and Claude updated the driver.
-date: 2027-01-01
+date: 2026-04-14
+updated: 2027-01-02
 topic: linux
 ---
 

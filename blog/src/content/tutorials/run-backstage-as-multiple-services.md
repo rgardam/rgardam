@@ -1,7 +1,8 @@
 ---
 title: Run Backstage as multiple services
 summary: With one Backstage backend, every team waits on the same release. Here’s how I split it into services, starting with search and ending with the catalog.
-date: 2026-12-31
+date: 2026-10-12
+updated: 2026-12-31
 topic: platforms
 featured: true
 testedOn: Backstage 1.58 (a new app), Node 24, Postgres 16, nginx 1.24
